@@ -42,8 +42,14 @@ export class MemStorage implements IStorage {
   async createContactInquiry(insertInquiry: InsertContactInquiry): Promise<ContactInquiry> {
     const id = this.currentInquiryId++;
     const inquiry: ContactInquiry = {
-      ...insertInquiry,
       id,
+      name: insertInquiry.name,
+      email: insertInquiry.email,
+      phone: insertInquiry.phone,
+      company: insertInquiry.company || null,
+      businessType: insertInquiry.businessType,
+      flyerQuantity: insertInquiry.flyerQuantity,
+      message: insertInquiry.message || null,
       createdAt: new Date(),
       contacted: false,
     };
