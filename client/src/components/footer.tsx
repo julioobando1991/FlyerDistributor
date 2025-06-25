@@ -2,19 +2,16 @@ import { Send } from "lucide-react";
 
 export default function Footer() {
   return (
-    <footer className="bg-background text-foreground py-16 transition-colors">
+    <footer className="bg-footer pt-16 pb-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-12">
           <div>
-            <div className="text-2xl font-bold mb-4 flex items-center">
-              <Send className="h-6 w-6 mr-2" />
-              FlyerDistribución
+            <div className="flex items-center mb-4">
+              <svg className="h-8 w-8 text-primary mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 2L11 13"></path><path d="M22 2L15 22L11 13L2 9L22 2Z"></path></svg>
+              <span className="text-2xl font-bold text-foreground">FlyerDistribución</span>
             </div>
-            <p className="text-gray-300 dark:text-gray-400 mb-6">
-              Tu partner estratégico en distribución de folletos. Conectamos tu negocio con clientes potenciales 
-              a través de ubicaciones estratégicas.
-            </p>
-            <div className="flex space-x-4">
+            <p className="text-neutral mb-6">Tu partner estratégico en distribución de folletos. Conectamos tu negocio con clientes potenciales a través de ubicaciones estratégicas.</p>
+            <div className="flex space-x-4 text-neutral">
               <a href="#" className="text-gray-300 hover:text-white transition-colors">
                 <svg className="h-6 w-6" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
@@ -39,56 +36,39 @@ export default function Footer() {
           </div>
 
           <div>
-            <h3 className="text-lg font-semibold mb-4">Servicios</h3>
+            <h3 className="text-lg font-semibold mb-4 text-foreground">Servicios</h3>
             <ul className="space-y-2 text-neutral">
-              <li><a href="#" className="text-neutral hover:text-primary transition-colors">Distribución de Folletos</a></li>
-              <li><a href="#" className="text-neutral hover:text-primary transition-colors">Ubicaciones Premium</a></li>
-              <li><a href="#" className="text-neutral hover:text-primary transition-colors">Reportes y Seguimiento</a></li>
-              <li><a href="#" className="text-neutral hover:text-primary transition-colors">Consultoría de Marketing</a></li>
+              <li><a href="#" className="hover:text-primary transition-colors">Distribución de Folletos</a></li>
+              <li><a href="#" className="hover:text-primary transition-colors">Ubicaciones Premium</a></li>
+              <li><a href="#" className="hover:text-primary transition-colors">Reportes y Seguimiento</a></li>
+              <li><a href="#" className="hover:text-primary transition-colors">Consultoría de Marketing</a></li>
             </ul>
           </div>
 
           <div>
-            <h3 className="text-lg font-semibold mb-4">Empresa</h3>
+            <h3 className="text-lg font-semibold mb-4 text-foreground">Empresa</h3>
             <ul className="space-y-2 text-neutral">
-              <li><a href="#" className="text-neutral hover:text-primary transition-colors">Sobre Nosotros</a></li>
-              <li><a href="#" className="text-neutral hover:text-primary transition-colors">Nuestro Equipo</a></li>
-              <li><a href="#" className="text-neutral hover:text-primary transition-colors">Casos de Éxito</a></li>
-              <li><a href="#" className="text-neutral hover:text-primary transition-colors">Blog</a></li>
-              <li><a href="#" className="text-neutral hover:text-primary transition-colors">Trabajar con Nosotros</a></li>
+              <li><a href="#" className="hover:text-primary transition-colors">Sobre Nosotros</a></li>
+              <li><a href="#" className="hover:text-primary transition-colors">Nuestro Equipo</a></li>
+              <li><a href="#" className="hover:text-primary transition-colors">Casos de Éxito</a></li>
+              <li><a href="#" className="hover:text-primary transition-colors">Blog</a></li>
+              <li><a href="#" className="hover:text-primary transition-colors">Trabajar con Nosotros</a></li>
             </ul>
           </div>
 
           <div>
-            <h3 className="text-lg font-semibold mb-4">Contacto</h3>
-            <ul className="space-y-2 text-gray-300 dark:text-gray-400">
-              <li className="flex items-center">
-                <svg className="h-4 w-4 mr-2" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
-                </svg>
-                Av. Amazonas y Colón, Quito
-              </li>
-              <li className="flex items-center">
-                <svg className="h-4 w-4 mr-2" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
-                </svg>
-                +593984098213
-              </li>
-              <li className="flex items-center">
-                <svg className="h-4 w-4 mr-2" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
-                </svg>
-                jobbyjc@gmail.com
-              </li>
+            <h3 className="text-lg font-semibold mb-4 text-foreground">Contacto</h3>
+            <ul className="space-y-2 text-neutral">
+              <li><span className="inline-flex items-center"><svg className="h-4 w-4 mr-2 text-primary" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M17.657 16.657L13.414 12.414a2 2 0 0 0-2.828 0l-4.243 4.243a8 8 0 1 1 11.314 0z"></path><circle cx="12" cy="12" r="3"></circle></svg>Av. Amazonas y Colón, Quito</span></li>
+              <li><span className="inline-flex items-center"><svg className="h-4 w-4 mr-2 text-primary" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M22 16.92V19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v2.08"></path><path d="M16 2v4"></path><path d="M8 2v4"></path><path d="M2 10h20"></path></svg>+593984098213</span></li>
+              <li><span className="inline-flex items-center"><svg className="h-4 w-4 mr-2 text-primary" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"></path><path d="M22 6l-10 7L2 6"></path></svg>jobbyjc@gmail.com</span></li>
             </ul>
           </div>
         </div>
 
-        <div className="border-t border-neutral mt-12 pt-8">
+        <div className="border-t border-border mt-12 pt-8">
           <div className="flex flex-col md:flex-row justify-between items-center">
-            <p className="text-neutral text-sm">
-              © 2024 Publicitas. Todos los derechos reservados.
-            </p>
+            <p className="text-neutral text-sm">© 2024 Publicitas. Todos los derechos reservados.</p>
             <div className="flex space-x-6 mt-4 md:mt-0">
               <a href="#" className="text-neutral hover:text-primary text-sm transition-colors">Política de Privacidad</a>
               <a href="#" className="text-neutral hover:text-primary text-sm transition-colors">Términos de Servicio</a>

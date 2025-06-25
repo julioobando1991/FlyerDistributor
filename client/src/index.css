@@ -3,10 +3,10 @@
 @tailwind utilities;
 
 :root {
-  --background: #f6f8fa;
+  --background: #f3f4f6;
   --foreground: #1a202c;
   --muted: #f3f4f6;
-  --muted-foreground: #6b7280;
+  --muted-foreground: #4b5563;
   --popover: #fff;
   --popover-foreground: #1a202c;
   --card: #fff;
@@ -27,7 +27,7 @@
   --ring: #2563eb;
   --radius: 0.75rem;
   --neutral-light: #f3f4f6;
-  --neutral: #6b7280;
+  --neutral: #4b5563;
   --neutral-dark: #1a202c;
   --shadow: 0 2px 8px 0 rgba(16,30,54,0.06);
 }
@@ -112,5 +112,11 @@
   }
   .rounded-xl {
     border-radius: var(--radius);
+  }
+  .bg-footer {
+    background-color: var(--background);
+  }
+  .bg-header {
+    background-color: var(--background);
   }
 }
