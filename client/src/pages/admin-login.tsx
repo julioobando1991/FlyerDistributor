@@ -9,9 +9,9 @@ export default function AdminLogin() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [remainingAttempts, setRemainingAttempts] = useState<number | null>(null);
   const [isBlocked, setIsBlocked] = useState(false);
   const [blockedUntil, setBlockedUntil] = useState<string | null>(null);
-  const [remainingAttempts, setRemainingAttempts] = useState(0);
   const { toast } = useToast();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -137,7 +137,7 @@ export default function AdminLogin() {
                 </div>
               )}
               
-              {remainingAttempts === 0 && !isBlocked && (
+              {remainingAttempts === 0 && !isBlocked && remainingAttempts !== null && (
                 <div className="text-center text-sm text-red-600 bg-red-50 p-2 rounded">
                   Último intento. La próxima vez se bloqueará la cuenta.
                 </div>
