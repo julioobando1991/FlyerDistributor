@@ -10,7 +10,6 @@ import { db } from "../server/db";
 import { Parser as Json2CsvParser } from "json2csv";
 import path from "path";
 import express from "express";
-import helmet from "helmet";
 
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "admin";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "admin123";
@@ -18,35 +17,6 @@ const JWT_SECRET = process.env.JWT_SECRET || "supersecret";
 const RECAPTCHA_SECRET_KEY = process.env.RECAPTCHA_SECRET_KEY;
 
 const resend = new Resend(process.env.RESEND_API_KEY);
-
-// Limitar intentos de login por IP
-const loginAttempts: Record<string, { count: number; lastAttempt: number; blockedUntil?: number }> = {};
-const MAX_ATTEMPTS = 5;
-const BLOCK_TIME_MS = 15 * 60 * 1000; // 15 minutos
-
-// Función para verificar reCAPTCHA
-async function verifyRecaptcha(token: string): Promise<boolean> {
-  if (!RECAPTCHA_SECRET_KEY) {
-    console.warn('RECAPTCHA_SECRET_KEY no configurada, saltando verificación');
-    return true;
-  }
-
-  try {
-    const response = await fetch('https://www.google.com/recaptcha/api/siteverify', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      body: `secret=${RECAPTCHA_SECRET_KEY}&response=${token}`,
-    });
-
-    const data = await response.json();
-    return data.success === true;
-  } catch (error) {
-    console.error('Error verificando reCAPTCHA:', error);
-    return false;
-  }
-}
 
 // Función para enviar email de notificación
 async function sendNotificationEmail(inquiry: any) {
@@ -76,41 +46,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Contact form submission
   app.post("/api/contact", async (req, res) => {
     try {
-      const { recaptchaToken, ...formData } = req.body;
-      
-      // Verificar reCAPTCHA
-      const isRecaptchaValid = await verifyRecaptcha(recaptchaToken);
-      if (!isRecaptchaValid) {
-        return res.status(400).json({ 
-          success: false, 
-          message: "Verificación reCAPTCHA fallida. Por favor, intenta nuevamente." 
-        });
-      }
-
+      const formData = req.body;
       const validatedData = insertContactInquirySchema.parse(formData);
       const inquiry = await storage.createContactInquiry(validatedData);
-      
-      // Enviar email de notificación
       await sendNotificationEmail(inquiry);
-      
-      res.json({ 
-        success: true, 
-        message: "Consulta enviada correctamente. Te contactaremos pronto.",
-        id: inquiry.id 
-      });
+      res.json({ success: true, message: "Consulta enviada correctamente. Te contactaremos pronto.", id: inquiry.id });
     } catch (error) {
       console.error(error);
       if (error instanceof z.ZodError) {
-        res.status(400).json({ 
-          success: false, 
-          message: "Datos de formulario inválidos",
-          errors: error.errors 
-        });
+        res.status(400).json({ success: false, message: "Datos de formulario inválidos", errors: error.errors });
       } else {
-        res.status(500).json({ 
-          success: false, 
-          message: "Error interno del servidor" 
-        });
+        res.status(500).json({ success: false, message: "Error interno del servidor" });
       }
     }
   });
@@ -131,25 +77,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Endpoint de login de admin
   app.post("/api/admin/login", async (req, res) => {
     const { username, password } = req.body;
-    const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress || '';
-    const now = Date.now();
-    if (!loginAttempts[ip]) loginAttempts[ip] = { count: 0, lastAttempt: now };
-    const attempt = loginAttempts[ip];
-    if (attempt.blockedUntil && now < attempt.blockedUntil) {
-      return res.status(429).json({ success: false, message: `Demasiados intentos fallidos. Intenta de nuevo en ${Math.ceil((attempt.blockedUntil - now) / 60000)} minutos.` });
-    }
     if (username !== ADMIN_USERNAME || password !== ADMIN_PASSWORD) {
-      attempt.count++;
-      attempt.lastAttempt = now;
-      if (attempt.count >= MAX_ATTEMPTS) {
-        attempt.blockedUntil = now + BLOCK_TIME_MS;
-        return res.status(429).json({ success: false, message: `Demasiados intentos fallidos. Intenta de nuevo en 15 minutos.` });
-      }
       return res.status(401).json({ success: false, message: "Usuario o contraseña incorrectos" });
     }
-    // Login exitoso: resetear contador
-    attempt.count = 0;
-    attempt.blockedUntil = undefined;
     const token = jwt.sign({ username }, JWT_SECRET, { expiresIn: "2h" });
     res.json({ success: true, token });
   });
@@ -466,8 +396,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/robots.txt", (req, res) => {
     res.sendFile(path.join(process.cwd(), "robots.txt"));
   });
-
-  app.use(helmet()); // Uso configuración por defecto
 
   const httpServer = createServer(app);
   return httpServer;
