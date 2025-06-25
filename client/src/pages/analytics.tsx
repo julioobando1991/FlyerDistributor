@@ -162,13 +162,11 @@ export default function AnalyticsPage() {
   const scrolls = analytics?.scrolls || [];
 
   // Dispositivo: visitas por tipo
-  const deviceCounts = { mobile: 0, desktop: 0 };
-  if (analytics && analytics.rawEvents) {
-    analytics.rawEvents.filter((e: any) => e.type === 'pageview').forEach((e: any) => {
-      if (e.details?.device === 'mobile') deviceCounts.mobile++;
-      else if (e.details?.device === 'desktop') deviceCounts.desktop++;
-    });
-  }
+  const deviceStats = analytics?.deviceStats || { mobile: 0, desktop: 0 };
+  const deviceData = [
+    { device: 'Móvil', visits: deviceStats.mobile },
+    { device: 'Escritorio', visits: deviceStats.desktop }
+  ];
 
   return (
     <TooltipProvider>
@@ -338,6 +336,19 @@ export default function AnalyticsPage() {
                   </div>
 
                   {/* Tabla de visitas por dispositivo */}
+                  <div>
+                    <h3 className="font-semibold mb-2">Visitas por Dispositivo</h3>
+                    <ResponsiveContainer width="100%" height={220}>
+                      <BarChart data={deviceData}>
+                        <CartesianGrid strokeDasharray="3 3" />
+                        <XAxis dataKey="device" />
+                        <YAxis allowDecimals={false} />
+                        <RechartsTooltip />
+                        <Bar dataKey="visits" fill="#82ca9d" />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+
                   <Card className="mb-8">
                     <CardHeader>
                       <CardTitle>Visitas por Dispositivo</CardTitle>
@@ -351,14 +362,12 @@ export default function AnalyticsPage() {
                           </tr>
                         </thead>
                         <tbody>
-                          <tr>
-                            <td className="py-2">Móvil</td>
-                            <td className="py-2">{deviceCounts.mobile}</td>
-                          </tr>
-                          <tr>
-                            <td className="py-2">Escritorio</td>
-                            <td className="py-2">{deviceCounts.desktop}</td>
-                          </tr>
+                          {deviceData.map((device, index) => (
+                            <tr key={index}>
+                              <td className="py-2">{device.device}</td>
+                              <td className="py-2">{device.visits}</td>
+                            </tr>
+                          ))}
                         </tbody>
                       </table>
                     </CardContent>

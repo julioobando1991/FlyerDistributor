@@ -240,6 +240,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }, {} as Record<string, number>);
       const pageviewsArr = Object.entries(pageviews).map(([page, count]) => ({ page, count }));
 
+      // Estadísticas por dispositivo
+      const deviceStats = { mobile: 0, desktop: 0 };
+      filteredEvents.filter(e => e.type === 'pageview').forEach(e => {
+        const device = e.details?.device;
+        if (device === 'mobile') {
+          deviceStats.mobile++;
+        } else if (device === 'desktop') {
+          deviceStats.desktop++;
+        }
+      });
+
       // Clicks por selector y página
       const clicksMap: Record<string, Record<string, number>> = {};
       filteredEvents.filter(e => e.type === 'click').forEach(e => {
@@ -291,7 +302,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           clicks: clicksArr,
           scrolls: scrollsArr,
           times: timesArr,
-          geoPoints
+          geoPoints,
+          deviceStats
         }
       });
     } catch (error) {
