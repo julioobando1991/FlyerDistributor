@@ -32,9 +32,11 @@ export default function Dashboard() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [analytics, setAnalytics] = useState<any>(null);
 
   useEffect(() => {
     fetchStats();
+    fetchAnalytics();
   }, []);
 
   const fetchStats = async () => {
@@ -62,6 +64,21 @@ export default function Dashboard() {
       setError(err instanceof Error ? err.message : 'Error desconocido');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchAnalytics = async () => {
+    try {
+      const token = localStorage.getItem('adminToken');
+      if (!token) return;
+      const response = await fetch('/api/admin/analytics', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (!response.ok) throw new Error('Error al obtener analítica');
+      const data = await response.json();
+      setAnalytics(data.data);
+    } catch (err) {
+      // No mostrar error de analítica
     }
   };
 
@@ -239,6 +256,88 @@ export default function Dashboard() {
                 <Bar dataKey="value" fill="#8884d8" />
               </BarChart>
             </ResponsiveContainer>
+          </CardContent>
+        </Card>
+
+        {/* Sección de Analítica */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Analítica de Visitas y Comportamiento</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {!analytics ? (
+              <div className="text-center text-gray-400">Cargando analítica...</div>
+            ) : (
+              <div className="space-y-8">
+                {/* Visitas por página */}
+                <div>
+                  <h3 className="font-semibold mb-2">Visitas por Página</h3>
+                  <ResponsiveContainer width="100%" height={220}>
+                    <BarChart data={analytics.pageviews}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="page" />
+                      <YAxis allowDecimals={false} />
+                      <Tooltip />
+                      <Bar dataKey="count" fill="#8884d8" />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+
+                {/* Tiempo promedio en página */}
+                <div>
+                  <h3 className="font-semibold mb-2">Tiempo Promedio en Página (segundos)</h3>
+                  <ResponsiveContainer width="100%" height={220}>
+                    <BarChart data={analytics.times.map((t: any) => ({ ...t, avgDuration: t.avgDuration / 1000 }))}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="page" />
+                      <YAxis allowDecimals={false} />
+                      <Tooltip />
+                      <Bar dataKey="avgDuration" fill="#00C49F" />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+
+                {/* Profundidad de scroll promedio */}
+                <div>
+                  <h3 className="font-semibold mb-2">Profundidad de Scroll Promedio (px)</h3>
+                  <ResponsiveContainer width="100%" height={220}>
+                    <BarChart data={analytics.scrolls}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="page" />
+                      <YAxis allowDecimals={false} />
+                      <Tooltip />
+                      <Bar dataKey="avgScroll" fill="#FFBB28" />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+
+                {/* Heatmap de clicks por selector */}
+                <div>
+                  <h3 className="font-semibold mb-2">Mapa de Calor de Clicks (por selector y página)</h3>
+                  <div className="overflow-x-auto">
+                    <table className="min-w-full border text-xs">
+                      <thead>
+                        <tr className="bg-gray-100">
+                          <th className="border px-2 py-1">Página</th>
+                          <th className="border px-2 py-1">Selector</th>
+                          <th className="border px-2 py-1">Clicks</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {analytics.clicks.map((row: any, i: number) => (
+                          <tr key={i} className={row.count > 10 ? 'bg-red-100' : row.count > 5 ? 'bg-orange-100' : ''}>
+                            <td className="border px-2 py-1">{row.page}</td>
+                            <td className="border px-2 py-1 font-mono truncate max-w-xs" title={row.selector}>{row.selector}</td>
+                            <td className="border px-2 py-1 text-center font-bold">{row.count}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div className="text-xs text-gray-500 mt-2">* Color más intenso = más clicks</div>
+                </div>
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>

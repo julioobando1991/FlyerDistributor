@@ -252,6 +252,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Endpoint para métricas agregadas de analítica
+  app.get("/api/admin/analytics", requireAdminAuth, async (_req, res) => {
+    try {
+      // Visitas por página
+      const pageviews = await db.select({
+        page: analyticsEvent.page,
+        count: db.raw('COUNT(*)')
+      }).from(analyticsEvent).where(analyticsEvent.type.eq('pageview')).groupBy(analyticsEvent.page);
+
+      // Clicks por selector
+      const clicks = await db.select({
+        selector: db.raw("details->>'selector'"),
+        page: analyticsEvent.page,
+        count: db.raw('COUNT(*)')
+      }).from(analyticsEvent).where(analyticsEvent.type.eq('click')).groupBy(db.raw("details->>'selector'"), analyticsEvent.page);
+
+      // Profundidad de scroll promedio por página
+      const scrolls = await db.select({
+        page: analyticsEvent.page,
+        avgScroll: db.raw('AVG((details->>\'maxScroll\')::int)')
+      }).from(analyticsEvent).where(analyticsEvent.type.eq('leave')).groupBy(analyticsEvent.page);
+
+      // Tiempo promedio en página por página
+      const times = await db.select({
+        page: analyticsEvent.page,
+        avgDuration: db.raw('AVG(duration)')
+      }).from(analyticsEvent).where(analyticsEvent.type.eq('leave')).groupBy(analyticsEvent.page);
+
+      res.json({
+        success: true,
+        data: {
+          pageviews,
+          clicks,
+          scrolls,
+          times
+        }
+      });
+    } catch (error) {
+      console.error("Error obteniendo métricas de analítica:", error);
+      res.status(500).json({ success: false, message: "Error obteniendo métricas de analítica" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
