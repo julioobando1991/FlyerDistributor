@@ -3,6 +3,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
 import { Button } from '../components/ui/button';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../components/ui/tooltip';
+import { MapContainer, TileLayer, useMap, CircleMarker, Tooltip as LeafletTooltip } from 'react-leaflet';
+import 'leaflet/dist/leaflet.css';
 
 const PAGE_LABELS: Record<string, string> = {
   '/': 'Inicio',
@@ -107,6 +109,10 @@ export default function AnalyticsPage() {
 
   // Para heatmap: obtener el máximo de clicks
   const maxClicks = analytics && analytics.clicks.length > 0 ? Math.max(...analytics.clicks.map((r: any) => r.count)) : 0;
+
+  // Mapa de calor geográfico: puntos
+  const geoPoints = analytics?.geoPoints || [];
+  const hasGeo = geoPoints.length > 0;
 
   return (
     <TooltipProvider>
@@ -221,6 +227,39 @@ export default function AnalyticsPage() {
                       </table>
                     </div>
                     <div className="text-xs text-gray-500 mt-2">* Color más intenso = más clicks. Pasa el mouse para ver el selector completo.</div>
+                  </div>
+
+                  {/* Mapa de calor geográfico */}
+                  <div>
+                    <h3 className="font-semibold mb-2">Mapa de Calor Geográfico de Visitas</h3>
+                    <div className="w-full h-[400px] rounded-lg overflow-hidden border">
+                      {hasGeo ? (
+                        <MapContainer center={[40.4168, -3.7038]} zoom={3} style={{ height: '100%', width: '100%' }} scrollWheelZoom={true}>
+                          <TileLayer
+                            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                          />
+                          {geoPoints.map((point: any, i: number) => (
+                            <CircleMarker
+                              key={i}
+                              center={[point.lat, point.lon]}
+                              radius={10}
+                              pathOptions={{ color: '#ff3b30', fillColor: '#ff9500', fillOpacity: 0.5 }}
+                            >
+                              <LeafletTooltip direction="top" offset={[0, -8]} opacity={1} permanent={false}>
+                                {point.city ? `${point.city}, ` : ''}{point.country || ''}
+                              </LeafletTooltip>
+                            </CircleMarker>
+                          ))}
+                        </MapContainer>
+                      ) : (
+                        <div className="flex items-center justify-center h-full text-gray-400 text-sm">
+                          No hay datos de visitas públicas con geolocalización aún.<br />
+                          Navega la web desde diferentes ubicaciones para ver el mapa.
+                        </div>
+                      )}
+                    </div>
+                    <div className="text-xs text-gray-500 mt-2">* Solo se muestran visitas públicas (no admin) con geolocalización.</div>
                   </div>
                 </div>
               )}

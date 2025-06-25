@@ -237,6 +237,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { type, details, page, duration } = req.body;
       const ip = req.headers["x-forwarded-for"] || req.socket.remoteAddress || null;
       const userAgent = req.headers["user-agent"] || null;
+
+      let country = null, city = null, lat = null, lon = null;
+      if (type === 'pageview' || type === 'contact') {
+        try {
+          // Usar ip-api.com para geolocalización gratuita
+          const ipToQuery = Array.isArray(ip) ? ip[0] : ip;
+          if (ipToQuery && typeof ipToQuery === 'string' && !ipToQuery.startsWith('::1') && ipToQuery !== '127.0.0.1') {
+            const geoRes = await fetch(`http://ip-api.com/json/${ipToQuery}?fields=status,country,city,lat,lon`);
+            const geo = await geoRes.json();
+            if (geo.status === 'success') {
+              country = geo.country;
+              city = geo.city;
+              lat = geo.lat?.toString();
+              lon = geo.lon?.toString();
+            }
+          }
+        } catch (geoErr) {
+          // No bloquear si falla la geolocalización
+        }
+      }
+
       await db.insert(analyticsEvent).values({
         type,
         details,
@@ -244,6 +265,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ip: Array.isArray(ip) ? ip[0] : ip,
         userAgent,
         duration: duration ?? null,
+        country,
+        city,
+        lat,
+        lon,
       });
       res.json({ success: true });
     } catch (error) {
@@ -257,9 +282,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       // Obtener todos los eventos relevantes
       const events = await db.select().from(analyticsEvent);
+      // Filtrar páginas admin
+      const ADMIN_PAGES = ['/admin', '/admin/dashboard', '/admin/inquiries', '/admin/analytics'];
+      const filteredEvents = events.filter(e => !ADMIN_PAGES.includes(e.page));
 
       // Visitas por página
-      const pageviews = events.filter(e => e.type === 'pageview').reduce((acc, e) => {
+      const pageviews = filteredEvents.filter(e => e.type === 'pageview').reduce((acc, e) => {
         acc[e.page] = (acc[e.page] || 0) + 1;
         return acc;
       }, {} as Record<string, number>);
@@ -267,7 +295,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Clicks por selector y página
       const clicksMap: Record<string, Record<string, number>> = {};
-      events.filter(e => e.type === 'click').forEach(e => {
+      filteredEvents.filter(e => e.type === 'click').forEach(e => {
         const selector = e.details?.selector || 'unknown';
         if (!clicksMap[e.page]) clicksMap[e.page] = {};
         clicksMap[e.page][selector] = (clicksMap[e.page][selector] || 0) + 1;
@@ -281,7 +309,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Profundidad de scroll promedio por página
       const scrollsMap: Record<string, number[]> = {};
-      events.filter(e => e.type === 'leave').forEach(e => {
+      filteredEvents.filter(e => e.type === 'leave').forEach(e => {
         const maxScroll = Number(e.details?.maxScroll) || 0;
         if (!scrollsMap[e.page]) scrollsMap[e.page] = [];
         scrollsMap[e.page].push(maxScroll);
@@ -293,7 +321,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Tiempo promedio en página por página
       const timesMap: Record<string, number[]> = {};
-      events.filter(e => e.type === 'leave').forEach(e => {
+      filteredEvents.filter(e => e.type === 'leave').forEach(e => {
         if (!timesMap[e.page]) timesMap[e.page] = [];
         if (typeof e.duration === 'number') timesMap[e.page].push(e.duration);
       });
@@ -302,13 +330,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         avgDuration: arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : 0
       }));
 
+      // Mapa de calor geográfico: solo visitas (pageview) con lat/lon
+      const geoPageviews = filteredEvents.filter(e => e.type === 'pageview' && e.lat && e.lon);
+      const geoPoints = geoPageviews.map(e => ({ lat: parseFloat(e.lat), lon: parseFloat(e.lon), city: e.city, country: e.country }));
+
       res.json({
         success: true,
         data: {
           pageviews: pageviewsArr,
           clicks: clicksArr,
           scrolls: scrollsArr,
-          times: timesArr
+          times: timesArr,
+          geoPoints
         }
       });
     } catch (error) {

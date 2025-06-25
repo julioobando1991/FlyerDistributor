@@ -29,6 +29,10 @@ export const analyticsEvent = pgTable('analytics_event', {
   page: text('page').notNull(), // ruta de la página
   ip: text('ip'), // IP del visitante
   userAgent: text('user_agent'), // user-agent del navegador
+  country: text('country'), // país
+  city: text('city'), // ciudad
+  lat: text('lat'), // latitud
+  lon: text('lon'), // longitud
   timestamp: timestamp('timestamp', { withTimezone: true }).defaultNow().notNull(),
   duration: integer('duration'), // duración en ms (opcional, para tiempo en página)
 });
