@@ -10,8 +10,33 @@ import { Resend } from 'resend';
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "admin";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "admin123";
 const JWT_SECRET = process.env.JWT_SECRET || "supersecret";
+const RECAPTCHA_SECRET_KEY = process.env.RECAPTCHA_SECRET_KEY;
 
 const resend = new Resend(process.env.RESEND_API_KEY);
+
+// Función para verificar reCAPTCHA
+async function verifyRecaptcha(token: string): Promise<boolean> {
+  if (!RECAPTCHA_SECRET_KEY) {
+    console.warn('RECAPTCHA_SECRET_KEY no configurada, saltando verificación');
+    return true;
+  }
+
+  try {
+    const response = await fetch('https://www.google.com/recaptcha/api/siteverify', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: `secret=${RECAPTCHA_SECRET_KEY}&response=${token}`,
+    });
+
+    const data = await response.json();
+    return data.success === true;
+  } catch (error) {
+    console.error('Error verificando reCAPTCHA:', error);
+    return false;
+  }
+}
 
 // Función para enviar email de notificación
 async function sendNotificationEmail(inquiry: any) {
@@ -41,7 +66,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Contact form submission
   app.post("/api/contact", async (req, res) => {
     try {
-      const validatedData = insertContactInquirySchema.parse(req.body);
+      const { recaptchaToken, ...formData } = req.body;
+      
+      // Verificar reCAPTCHA
+      const isRecaptchaValid = await verifyRecaptcha(recaptchaToken);
+      if (!isRecaptchaValid) {
+        return res.status(400).json({ 
+          success: false, 
+          message: "Verificación reCAPTCHA fallida. Por favor, intenta nuevamente." 
+        });
+      }
+
+      const validatedData = insertContactInquirySchema.parse(formData);
       const inquiry = await storage.createContactInquiry(validatedData);
       
       // Enviar email de notificación
