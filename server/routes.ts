@@ -252,41 +252,63 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Endpoint para métricas agregadas de analítica
+  // Endpoint para métricas agregadas de analítica (sin db.raw)
   app.get("/api/admin/analytics", requireAdminAuth, async (_req, res) => {
     try {
-      // Visitas por página
-      const pageviews = await db.select({
-        page: analyticsEvent.page,
-        count: db.raw('COUNT(*)')
-      }).from(analyticsEvent).where(analyticsEvent.type.eq('pageview')).groupBy(analyticsEvent.page);
+      // Obtener todos los eventos relevantes
+      const events = await db.select().from(analyticsEvent);
 
-      // Clicks por selector
-      const clicks = await db.select({
-        selector: db.raw("details->>'selector'"),
-        page: analyticsEvent.page,
-        count: db.raw('COUNT(*)')
-      }).from(analyticsEvent).where(analyticsEvent.type.eq('click')).groupBy(db.raw("details->>'selector'"), analyticsEvent.page);
+      // Visitas por página
+      const pageviews = events.filter(e => e.type === 'pageview').reduce((acc, e) => {
+        acc[e.page] = (acc[e.page] || 0) + 1;
+        return acc;
+      }, {} as Record<string, number>);
+      const pageviewsArr = Object.entries(pageviews).map(([page, count]) => ({ page, count }));
+
+      // Clicks por selector y página
+      const clicksMap: Record<string, Record<string, number>> = {};
+      events.filter(e => e.type === 'click').forEach(e => {
+        const selector = e.details?.selector || 'unknown';
+        if (!clicksMap[e.page]) clicksMap[e.page] = {};
+        clicksMap[e.page][selector] = (clicksMap[e.page][selector] || 0) + 1;
+      });
+      const clicksArr: Array<{ page: string, selector: string, count: number }> = [];
+      Object.entries(clicksMap).forEach(([page, selectors]) => {
+        Object.entries(selectors).forEach(([selector, count]) => {
+          clicksArr.push({ page, selector, count });
+        });
+      });
 
       // Profundidad de scroll promedio por página
-      const scrolls = await db.select({
-        page: analyticsEvent.page,
-        avgScroll: db.raw('AVG((details->>\'maxScroll\')::int)')
-      }).from(analyticsEvent).where(analyticsEvent.type.eq('leave')).groupBy(analyticsEvent.page);
+      const scrollsMap: Record<string, number[]> = {};
+      events.filter(e => e.type === 'leave').forEach(e => {
+        const maxScroll = Number(e.details?.maxScroll) || 0;
+        if (!scrollsMap[e.page]) scrollsMap[e.page] = [];
+        scrollsMap[e.page].push(maxScroll);
+      });
+      const scrollsArr = Object.entries(scrollsMap).map(([page, arr]) => ({
+        page,
+        avgScroll: arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : 0
+      }));
 
       // Tiempo promedio en página por página
-      const times = await db.select({
-        page: analyticsEvent.page,
-        avgDuration: db.raw('AVG(duration)')
-      }).from(analyticsEvent).where(analyticsEvent.type.eq('leave')).groupBy(analyticsEvent.page);
+      const timesMap: Record<string, number[]> = {};
+      events.filter(e => e.type === 'leave').forEach(e => {
+        if (!timesMap[e.page]) timesMap[e.page] = [];
+        if (typeof e.duration === 'number') timesMap[e.page].push(e.duration);
+      });
+      const timesArr = Object.entries(timesMap).map(([page, arr]) => ({
+        page,
+        avgDuration: arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : 0
+      }));
 
       res.json({
         success: true,
         data: {
-          pageviews,
-          clicks,
-          scrolls,
-          times
+          pageviews: pageviewsArr,
+          clicks: clicksArr,
+          scrolls: scrollsArr,
+          times: timesArr
         }
       });
     } catch (error) {
