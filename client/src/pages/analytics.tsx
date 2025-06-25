@@ -138,6 +138,25 @@ export default function AnalyticsPage() {
                 <Button variant="outline" onClick={() => window.location.href = '/admin/inquiries'}>
                   Ver Consultas
                 </Button>
+                <Button variant="outline" onClick={async () => {
+                  const token = localStorage.getItem('adminToken');
+                  if (!token) return alert('No autorizado');
+                  const res = await fetch('/api/admin/export-analytics', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                  });
+                  if (!res.ok) return alert('Error al exportar CSV');
+                  const blob = await res.blob();
+                  const url = window.URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = 'analytics.csv';
+                  document.body.appendChild(a);
+                  a.click();
+                  a.remove();
+                  window.URL.revokeObjectURL(url);
+                }}>
+                  Exportar CSV
+                </Button>
                 <Button variant="destructive" onClick={handleLogout}>
                   Cerrar Sesión
                 </Button>

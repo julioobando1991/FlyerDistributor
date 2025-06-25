@@ -7,6 +7,7 @@ import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import { Resend } from 'resend';
 import { db } from "../server/db";
+import { Parser as Json2CsvParser } from "json2csv";
 
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "admin";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "admin123";
@@ -350,6 +351,94 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error obteniendo métricas de analítica:", error);
       res.status(500).json({ success: false, message: "Error obteniendo métricas de analítica" });
+    }
+  });
+
+  // Endpoint para exportar consultas (inquiries) en CSV
+  app.get("/api/admin/export-inquiries", requireAdminAuth, async (_req, res) => {
+    try {
+      const inquiries = await storage.getContactInquiries();
+      const parser = new Json2CsvParser();
+      const csv = parser.parse(inquiries);
+      res.header("Content-Type", "text/csv");
+      res.attachment("consultas.csv");
+      res.send(csv);
+    } catch (error) {
+      res.status(500).json({ success: false, message: "Error al exportar consultas" });
+    }
+  });
+
+  // Endpoint para exportar estadísticas del dashboard en CSV
+  app.get("/api/admin/export-dashboard", requireAdminAuth, async (_req, res) => {
+    try {
+      const inquiries = await storage.getContactInquiries();
+      const total = inquiries.length;
+      const businessTypes = inquiries.reduce((acc, inquiry) => {
+        acc[inquiry.businessType] = (acc[inquiry.businessType] || 0) + 1;
+        return acc;
+      }, {});
+      const flyerQuantities = inquiries.reduce((acc, inquiry) => {
+        acc[inquiry.flyerQuantity] = (acc[inquiry.flyerQuantity] || 0) + 1;
+        return acc;
+      }, {});
+      const last7Days = inquiries.filter(inquiry => {
+        const inquiryDate = new Date(inquiry.createdAt);
+        const sevenDaysAgo = new Date();
+        sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+        return inquiryDate >= sevenDaysAgo;
+      }).length;
+      const last30Days = inquiries.filter(inquiry => {
+        const inquiryDate = new Date(inquiry.createdAt);
+        const thirtyDaysAgo = new Date();
+        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+        return inquiryDate >= thirtyDaysAgo;
+      }).length;
+      // Tendencia diaria (últimos 7 días)
+      const dailyTrend = [];
+      for (let i = 6; i >= 0; i--) {
+        const date = new Date();
+        date.setDate(date.getDate() - i);
+        const dayStart = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        const dayEnd = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
+        const count = inquiries.filter(inquiry => {
+          const inquiryDate = new Date(inquiry.createdAt);
+          return inquiryDate >= dayStart && inquiryDate < dayEnd;
+        }).length;
+        dailyTrend.push({ date: date.toISOString().split('T')[0], count });
+      }
+      // Unificar datos para CSV
+      const dashboardData = [
+        { metric: "Total consultas", value: total },
+        { metric: "Consultas últimos 7 días", value: last7Days },
+        { metric: "Consultas últimos 30 días", value: last30Days },
+        ...Object.entries(businessTypes).map(([type, value]) => ({ metric: `Tipo negocio: ${type}`, value })),
+        ...Object.entries(flyerQuantities).map(([qty, value]) => ({ metric: `Cantidad folletos: ${qty}`, value })),
+        ...dailyTrend.map(({ date, count }) => ({ metric: `Tendencia ${date}`, value: count })),
+      ];
+      const parser = new Json2CsvParser();
+      const csv = parser.parse(dashboardData);
+      res.header("Content-Type", "text/csv");
+      res.attachment("dashboard.csv");
+      res.send(csv);
+    } catch (error) {
+      res.status(500).json({ success: false, message: "Error al exportar dashboard" });
+    }
+  });
+
+  // Endpoint para exportar métricas de analytics en CSV
+  app.get("/api/admin/export-analytics", requireAdminAuth, async (_req, res) => {
+    try {
+      const events = await db.select().from(analyticsEvent);
+      // Filtrar páginas admin
+      const ADMIN_PAGES = ['/admin', '/admin/dashboard', '/admin/inquiries', '/admin/analytics'];
+      const filteredEvents = events.filter(e => !ADMIN_PAGES.includes(e.page));
+      const parser = new Json2CsvParser();
+      const csv = parser.parse(filteredEvents);
+      res.header("Content-Type", "text/csv");
+      res.attachment("analytics.csv");
+      res.send(csv);
+    } catch (error) {
+      res.status(500).json({ success: false, message: "Error al exportar analytics" });
     }
   });
 

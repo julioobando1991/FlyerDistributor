@@ -144,6 +144,25 @@ export default function Dashboard() {
               <Button variant="outline" onClick={() => window.location.href = '/admin/analytics'}>
                 Ver Analítica
               </Button>
+              <Button variant="outline" onClick={async () => {
+                const token = localStorage.getItem('adminToken');
+                if (!token) return alert('No autorizado');
+                const res = await fetch('/api/admin/export-dashboard', {
+                  headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!res.ok) return alert('Error al exportar CSV');
+                const blob = await res.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'dashboard.csv';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                window.URL.revokeObjectURL(url);
+              }}>
+                Exportar CSV
+              </Button>
               <Button variant="destructive" onClick={handleLogout}>
                 Cerrar Sesión
               </Button>
