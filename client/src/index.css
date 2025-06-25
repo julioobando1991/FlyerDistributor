@@ -3,32 +3,33 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #1e293b;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --popover: #ffffff;
-  --popover-foreground: #1e293b;
-  --card: #ffffff;
-  --card-foreground: #1e293b;
-  --border: #e2e8f0;
-  --input: #e2e8f0;
+  --background: #f6f8fa;
+  --foreground: #1a202c;
+  --muted: #f3f4f6;
+  --muted-foreground: #6b7280;
+  --popover: #fff;
+  --popover-foreground: #1a202c;
+  --card: #fff;
+  --card-foreground: #1a202c;
+  --border: #e5e7eb;
+  --input: #e5e7eb;
   --primary: #2563eb;
-  --primary-foreground: #ffffff;
+  --primary-foreground: #fff;
   --primary-dark: #1d4ed8;
-  --secondary: #e0e7ef;
-  --secondary-foreground: #1e293b;
+  --secondary: #fff;
+  --secondary-foreground: #2563eb;
   --accent: #22c55e;
-  --accent-foreground: #ffffff;
+  --accent-foreground: #fff;
   --success: #22c55e;
-  --success-foreground: #ffffff;
-  --destructive: #dc2626;
-  --destructive-foreground: #ffffff;
+  --success-foreground: #fff;
+  --destructive: #ef4444;
+  --destructive-foreground: #fff;
   --ring: #2563eb;
-  --radius: 0.5rem;
-  --neutral-light: #f1f5f9;
-  --neutral: #334155;
-  --neutral-dark: #0f172a;
+  --radius: 0.75rem;
+  --neutral-light: #f3f4f6;
+  --neutral: #6b7280;
+  --neutral-dark: #1a202c;
+  --shadow: 0 2px 8px 0 rgba(16,30,54,0.06);
 }
 
 @layer base {
@@ -104,5 +105,12 @@
   
   .hover\:text-primary-dark:hover {
     color: var(--primary-dark);
+  }
+
+  .shadow-card {
+    box-shadow: var(--shadow);
+  }
+  .rounded-xl {
+    border-radius: var(--radius);
   }
 }
