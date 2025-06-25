@@ -31,35 +31,6 @@
   --neutral-dark: #0f172a;
 }
 
-.dark {
-  --background: #0f172a;
-  --foreground: #f1f5f9;
-  --muted: #1e293b;
-  --muted-foreground: #cbd5e1;
-  --popover: #1e293b;
-  --popover-foreground: #f1f5f9;
-  --card: #1e293b;
-  --card-foreground: #f1f5f9;
-  --border: #334155;
-  --input: #334155;
-  --primary: #2563eb;
-  --primary-foreground: #ffffff;
-  --primary-dark: #1d4ed8;
-  --secondary: #23304a;
-  --secondary-foreground: #f1f5f9;
-  --accent: #22c55e;
-  --accent-foreground: #ffffff;
-  --success: #22c55e;
-  --success-foreground: #ffffff;
-  --destructive: #dc2626;
-  --destructive-foreground: #ffffff;
-  --ring: #2563eb;
-  --radius: 0.5rem;
-  --neutral-light: #1e293b;
-  --neutral: #cbd5e1;
-  --neutral-dark: #f1f5f9;
-}
-
 @layer base {
   * {
     @apply border-border;
