@@ -10,6 +10,7 @@ import AdminInquiries from '@/pages/admin-inquiries';
 import Dashboard from '@/pages/dashboard';
 import AnalyticsPage from '@/pages/analytics';
 import { useAnalytics } from "./hooks/useAnalytics";
+import WhatsappButton from "@/components/whatsapp-button";
 
 function App() {
   useAnalytics();
@@ -28,6 +29,7 @@ function App() {
         </Router>
         <Toaster />
       </TooltipProvider>
+      <WhatsappButton />
     </QueryClientProvider>
   );
 }
