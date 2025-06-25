@@ -46,7 +46,7 @@ export default function Header() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center py-4">
           <div className="flex items-center">
-            <div className="text-2xl font-bold text-primary flex items-center dark:text-secondary">
+            <div className="text-2xl font-bold text-primary flex items-center dark:text-accent">
               <Send className="h-6 w-6 mr-2" />
               FlyerDistribución
             </div>
@@ -55,31 +55,31 @@ export default function Header() {
           <nav className="hidden md:flex space-x-8">
             <button 
               onClick={() => scrollToSection("servicios")}
-              className="text-neutral-dark hover:text-primary transition-colors dark:text-neutral dark:hover:text-secondary"
+              className="text-neutral-dark hover:text-primary transition-colors dark:text-neutral dark:hover:text-accent"
             >
               Servicios
             </button>
             <button 
               onClick={() => scrollToSection("beneficios")}
-              className="text-neutral-dark hover:text-primary transition-colors dark:text-neutral dark:hover:text-secondary"
+              className="text-neutral-dark hover:text-primary transition-colors dark:text-neutral dark:hover:text-accent"
             >
               Beneficios
             </button>
             <button 
               onClick={() => scrollToSection("proceso")}
-              className="text-neutral-dark hover:text-primary transition-colors dark:text-neutral dark:hover:text-secondary"
+              className="text-neutral-dark hover:text-primary transition-colors dark:text-neutral dark:hover:text-accent"
             >
               Cómo Funciona
             </button>
             <button 
               onClick={() => scrollToSection("nosotros")}
-              className="text-neutral-dark hover:text-primary transition-colors dark:text-neutral dark:hover:text-secondary"
+              className="text-neutral-dark hover:text-primary transition-colors dark:text-neutral dark:hover:text-accent"
             >
               Nosotros
             </button>
             <button 
               onClick={() => scrollToSection("contacto")}
-              className="text-neutral-dark hover:text-primary transition-colors dark:text-neutral dark:hover:text-secondary"
+              className="text-neutral-dark hover:text-primary transition-colors dark:text-neutral dark:hover:text-accent"
             >
               Contacto
             </button>
@@ -88,7 +88,7 @@ export default function Header() {
           <div className="flex items-center gap-2">
             <Button 
               onClick={() => scrollToSection("contacto")}
-              className="hidden md:inline-flex bg-primary hover:bg-primary-dark dark:bg-secondary dark:text-neutral-dark dark:hover:bg-primary"
+              className="hidden md:inline-flex bg-primary hover:bg-primary-dark dark:bg-accent dark:text-white dark:hover:bg-primary"
             >
               Solicitar Presupuesto
             </Button>
@@ -114,37 +114,37 @@ export default function Header() {
             <nav className="flex flex-col space-y-4">
               <button 
                 onClick={() => scrollToSection("servicios")}
-                className="text-left text-neutral-dark hover:text-primary transition-colors dark:text-neutral dark:hover:text-secondary"
+                className="text-left text-neutral-dark hover:text-primary transition-colors dark:text-neutral dark:hover:text-accent"
               >
                 Servicios
               </button>
               <button 
                 onClick={() => scrollToSection("beneficios")}
-                className="text-left text-neutral-dark hover:text-primary transition-colors dark:text-neutral dark:hover:text-secondary"
+                className="text-left text-neutral-dark hover:text-primary transition-colors dark:text-neutral dark:hover:text-accent"
               >
                 Beneficios
               </button>
               <button 
                 onClick={() => scrollToSection("proceso")}
-                className="text-left text-neutral-dark hover:text-primary transition-colors dark:text-neutral dark:hover:text-secondary"
+                className="text-left text-neutral-dark hover:text-primary transition-colors dark:text-neutral dark:hover:text-accent"
               >
                 Cómo Funciona
               </button>
               <button 
                 onClick={() => scrollToSection("nosotros")}
-                className="text-left text-neutral-dark hover:text-primary transition-colors dark:text-neutral dark:hover:text-secondary"
+                className="text-left text-neutral-dark hover:text-primary transition-colors dark:text-neutral dark:hover:text-accent"
               >
                 Nosotros
               </button>
               <button 
                 onClick={() => scrollToSection("contacto")}
-                className="text-left text-neutral-dark hover:text-primary transition-colors dark:text-neutral dark:hover:text-secondary"
+                className="text-left text-neutral-dark hover:text-primary transition-colors dark:text-neutral dark:hover:text-accent"
               >
                 Contacto
               </button>
               <Button 
                 onClick={() => scrollToSection("contacto")}
-                className="w-full bg-primary hover:bg-primary-dark dark:bg-secondary dark:text-neutral-dark dark:hover:bg-primary"
+                className="w-full bg-primary hover:bg-primary-dark dark:bg-accent dark:text-white dark:hover:bg-primary"
               >
                 Solicitar Presupuesto
               </Button>

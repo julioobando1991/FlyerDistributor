@@ -196,8 +196,8 @@ export default function AnalyticsPage() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex justify-between items-center py-6">
               <div>
-                <h1 className="text-3xl font-bold text-gray-900">Analítica y Mapa de Calor</h1>
-                <p className="text-gray-600">Estadísticas de interacción y visitas</p>
+                <h1 className="text-3xl font-bold text-neutral">Analítica y Mapa de Calor</h1>
+                <p className="text-neutral">Estadísticas de interacción y visitas</p>
               </div>
               <div className="flex items-center space-x-4">
                 <Button variant="outline" onClick={() => window.location.href = '/admin/dashboard'}>

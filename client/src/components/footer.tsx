@@ -40,22 +40,22 @@ export default function Footer() {
 
           <div>
             <h3 className="text-lg font-semibold mb-4">Servicios</h3>
-            <ul className="space-y-2 text-gray-300 dark:text-gray-400">
-              <li><a href="#" className="text-gray-300 dark:text-gray-400 hover:text-white dark:hover:text-secondary transition-colors">Distribución de Folletos</a></li>
-              <li><a href="#" className="text-gray-300 dark:text-gray-400 hover:text-white dark:hover:text-secondary transition-colors">Ubicaciones Premium</a></li>
-              <li><a href="#" className="text-gray-300 dark:text-gray-400 hover:text-white dark:hover:text-secondary transition-colors">Reportes y Seguimiento</a></li>
-              <li><a href="#" className="text-gray-300 dark:text-gray-400 hover:text-white dark:hover:text-secondary transition-colors">Consultoría de Marketing</a></li>
+            <ul className="space-y-2 text-neutral">
+              <li><a href="#" className="text-neutral hover:text-primary transition-colors">Distribución de Folletos</a></li>
+              <li><a href="#" className="text-neutral hover:text-primary transition-colors">Ubicaciones Premium</a></li>
+              <li><a href="#" className="text-neutral hover:text-primary transition-colors">Reportes y Seguimiento</a></li>
+              <li><a href="#" className="text-neutral hover:text-primary transition-colors">Consultoría de Marketing</a></li>
             </ul>
           </div>
 
           <div>
             <h3 className="text-lg font-semibold mb-4">Empresa</h3>
-            <ul className="space-y-2 text-gray-300 dark:text-gray-400">
-              <li><a href="#" className="text-gray-300 dark:text-gray-400 hover:text-white dark:hover:text-secondary transition-colors">Sobre Nosotros</a></li>
-              <li><a href="#" className="text-gray-300 dark:text-gray-400 hover:text-white dark:hover:text-secondary transition-colors">Nuestro Equipo</a></li>
-              <li><a href="#" className="text-gray-300 dark:text-gray-400 hover:text-white dark:hover:text-secondary transition-colors">Casos de Éxito</a></li>
-              <li><a href="#" className="text-gray-300 dark:text-gray-400 hover:text-white dark:hover:text-secondary transition-colors">Blog</a></li>
-              <li><a href="#" className="text-gray-300 dark:text-gray-400 hover:text-white dark:hover:text-secondary transition-colors">Trabajar con Nosotros</a></li>
+            <ul className="space-y-2 text-neutral">
+              <li><a href="#" className="text-neutral hover:text-primary transition-colors">Sobre Nosotros</a></li>
+              <li><a href="#" className="text-neutral hover:text-primary transition-colors">Nuestro Equipo</a></li>
+              <li><a href="#" className="text-neutral hover:text-primary transition-colors">Casos de Éxito</a></li>
+              <li><a href="#" className="text-neutral hover:text-primary transition-colors">Blog</a></li>
+              <li><a href="#" className="text-neutral hover:text-primary transition-colors">Trabajar con Nosotros</a></li>
             </ul>
           </div>
 
@@ -84,15 +84,15 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="border-t border-gray-600 dark:border-gray-700 mt-12 pt-8">
+        <div className="border-t border-neutral mt-12 pt-8">
           <div className="flex flex-col md:flex-row justify-between items-center">
-            <p className="text-gray-300 dark:text-gray-400 text-sm">
+            <p className="text-neutral text-sm">
               © 2024 Publicitas. Todos los derechos reservados.
             </p>
             <div className="flex space-x-6 mt-4 md:mt-0">
-              <a href="#" className="text-gray-300 dark:text-gray-400 hover:text-white dark:hover:text-secondary text-sm transition-colors">Política de Privacidad</a>
-              <a href="#" className="text-gray-300 dark:text-gray-400 hover:text-white dark:hover:text-secondary text-sm transition-colors">Términos de Servicio</a>
-              <a href="#" className="text-gray-300 dark:text-gray-400 hover:text-white dark:hover:text-secondary text-sm transition-colors">Cookies</a>
+              <a href="#" className="text-neutral hover:text-primary text-sm transition-colors">Política de Privacidad</a>
+              <a href="#" className="text-neutral hover:text-primary text-sm transition-colors">Términos de Servicio</a>
+              <a href="#" className="text-neutral hover:text-primary text-sm transition-colors">Cookies</a>
             </div>
           </div>
         </div>

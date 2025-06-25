@@ -42,16 +42,16 @@ export default function HeroSection() {
             }}
           >
             <motion.h1
-              className="text-5xl font-extrabold text-blue-900 mb-6 leading-tight dark:text-green-200"
+              className="text-5xl font-extrabold text-primary mb-6 leading-tight dark:text-accent"
               variants={{
                 hidden: { opacity: 0, y: 40 },
                 visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: "easeOut" } }
               }}
             >
-              Publicitas: <span className="text-green-500">Publicidad Directa</span> en Ecuador
+              Publicitas: <span className="text-accent">Publicidad Directa</span> en Ecuador
             </motion.h1>
             <motion.p
-              className="text-xl text-blue-800 mb-8 dark:text-green-100"
+              className="text-xl text-neutral mb-8 dark:text-neutral"
               variants={{
                 hidden: { opacity: 0, y: 40 },
                 visible: { opacity: 1, y: 0, transition: { duration: 0.7, delay: 0.1, ease: "easeOut" } }
@@ -68,7 +68,7 @@ export default function HeroSection() {
             >
               <MotionButton
                 onClick={scrollToContact}
-                className="bg-green-500 text-white px-8 py-4 rounded-lg font-semibold hover:bg-green-600 transition-colors h-auto shadow-lg"
+                className="bg-accent text-white px-8 py-4 rounded-lg font-semibold hover:bg-green-700 transition-colors h-auto shadow-lg"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.97 }}
               >
@@ -78,7 +78,7 @@ export default function HeroSection() {
               <MotionButton
                 variant="outline"
                 onClick={scrollToProcess}
-                className="border-2 border-green-500 text-green-700 px-8 py-4 rounded-lg font-semibold hover:bg-green-50 transition-colors h-auto"
+                className="border-2 border-accent text-accent px-8 py-4 rounded-lg font-semibold hover:bg-accent hover:text-white hover:border-accent transition-colors h-auto"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.97 }}
               >
