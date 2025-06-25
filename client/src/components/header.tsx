@@ -18,8 +18,8 @@ export default function Header() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center py-4">
           <div className="flex items-center">
-            <div className="text-2xl font-bold text-primary flex items-center">
-              <Send className="h-6 w-6 mr-2" />
+            <div className="text-2xl font-bold text-white flex items-center">
+              <Send className="h-6 w-6 mr-2 text-primary" />
               FlyerDistribución
             </div>
           </div>

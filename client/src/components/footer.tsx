@@ -8,10 +8,10 @@ export default function Footer() {
           <div>
             <div className="flex items-center mb-4">
               <svg className="h-8 w-8 text-primary mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 2L11 13"></path><path d="M22 2L15 22L11 13L2 9L22 2Z"></path></svg>
-              <span className="text-2xl font-bold text-foreground">FlyerDistribución</span>
+              <span className="text-2xl font-bold text-white">FlyerDistribución</span>
             </div>
-            <p className="text-neutral mb-6">Tu partner estratégico en distribución de folletos. Conectamos tu negocio con clientes potenciales a través de ubicaciones estratégicas.</p>
-            <div className="flex space-x-4 text-neutral">
+            <p className="text-secondary mb-6">Tu partner estratégico en distribución de folletos. Conectamos tu negocio con clientes potenciales a través de ubicaciones estratégicas.</p>
+            <div className="flex space-x-4 text-secondary">
               <a href="#" className="text-gray-300 hover:text-white transition-colors">
                 <svg className="h-6 w-6" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
@@ -36,29 +36,29 @@ export default function Footer() {
           </div>
 
           <div>
-            <h3 className="text-lg font-semibold mb-4 text-foreground">Servicios</h3>
-            <ul className="space-y-2 text-neutral">
-              <li><a href="#" className="hover:text-primary transition-colors">Distribución de Folletos</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Ubicaciones Premium</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Reportes y Seguimiento</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Consultoría de Marketing</a></li>
+            <h3 className="text-lg font-semibold mb-4 text-white">Servicios</h3>
+            <ul className="space-y-2 text-secondary">
+              <li><a href="#" className="hover:text-[#90D5FF] transition-colors">Distribución de Folletos</a></li>
+              <li><a href="#" className="hover:text-[#90D5FF] transition-colors">Ubicaciones Premium</a></li>
+              <li><a href="#" className="hover:text-[#90D5FF] transition-colors">Reportes y Seguimiento</a></li>
+              <li><a href="#" className="hover:text-[#90D5FF] transition-colors">Consultoría de Marketing</a></li>
             </ul>
           </div>
 
           <div>
-            <h3 className="text-lg font-semibold mb-4 text-foreground">Empresa</h3>
-            <ul className="space-y-2 text-neutral">
-              <li><a href="#" className="hover:text-primary transition-colors">Sobre Nosotros</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Nuestro Equipo</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Casos de Éxito</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Blog</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Trabajar con Nosotros</a></li>
+            <h3 className="text-lg font-semibold mb-4 text-white">Empresa</h3>
+            <ul className="space-y-2 text-secondary">
+              <li><a href="#" className="hover:text-[#90D5FF] transition-colors">Sobre Nosotros</a></li>
+              <li><a href="#" className="hover:text-[#90D5FF] transition-colors">Nuestro Equipo</a></li>
+              <li><a href="#" className="hover:text-[#90D5FF] transition-colors">Casos de Éxito</a></li>
+              <li><a href="#" className="hover:text-[#90D5FF] transition-colors">Blog</a></li>
+              <li><a href="#" className="hover:text-[#90D5FF] transition-colors">Trabajar con Nosotros</a></li>
             </ul>
           </div>
 
           <div>
-            <h3 className="text-lg font-semibold mb-4 text-foreground">Contacto</h3>
-            <ul className="space-y-2 text-neutral">
+            <h3 className="text-lg font-semibold mb-4 text-white">Contacto</h3>
+            <ul className="space-y-2 text-secondary">
               <li><span className="inline-flex items-center"><svg className="h-4 w-4 mr-2 text-primary" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M17.657 16.657L13.414 12.414a2 2 0 0 0-2.828 0l-4.243 4.243a8 8 0 1 1 11.314 0z"></path><circle cx="12" cy="12" r="3"></circle></svg>Av. Amazonas y Colón, Quito</span></li>
               <li><span className="inline-flex items-center"><svg className="h-4 w-4 mr-2 text-primary" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M22 16.92V19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v2.08"></path><path d="M16 2v4"></path><path d="M8 2v4"></path><path d="M2 10h20"></path></svg>+593984098213</span></li>
               <li><span className="inline-flex items-center"><svg className="h-4 w-4 mr-2 text-primary" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"></path><path d="M22 6l-10 7L2 6"></path></svg>jobbyjc@gmail.com</span></li>
@@ -68,11 +68,11 @@ export default function Footer() {
 
         <div className="border-t border-border mt-12 pt-8">
           <div className="flex flex-col md:flex-row justify-between items-center">
-            <p className="text-neutral text-sm">© 2024 Publicitas. Todos los derechos reservados.</p>
+            <p className="text-secondary text-sm">© 2024 Publicitas. Todos los derechos reservados.</p>
             <div className="flex space-x-6 mt-4 md:mt-0">
-              <a href="#" className="text-neutral hover:text-primary text-sm transition-colors">Política de Privacidad</a>
-              <a href="#" className="text-neutral hover:text-primary text-sm transition-colors">Términos de Servicio</a>
-              <a href="#" className="text-neutral hover:text-primary text-sm transition-colors">Cookies</a>
+              <a href="#" className="text-secondary hover:text-[#90D5FF] text-sm transition-colors">Política de Privacidad</a>
+              <a href="#" className="text-secondary hover:text-[#90D5FF] text-sm transition-colors">Términos de Servicio</a>
+              <a href="#" className="text-secondary hover:text-[#90D5FF] text-sm transition-colors">Cookies</a>
             </div>
           </div>
         </div>
