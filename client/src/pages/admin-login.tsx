@@ -9,6 +9,9 @@ export default function AdminLogin() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [isBlocked, setIsBlocked] = useState(false);
+  const [blockedUntil, setBlockedUntil] = useState<string | null>(null);
+  const [remainingAttempts, setRemainingAttempts] = useState(0);
   const { toast } = useToast();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -36,11 +39,32 @@ export default function AdminLogin() {
           window.location.href = '/admin/dashboard';
         }, 1000);
       } else {
-        toast({
-          title: "Error de login",
-          description: data.message || "Credenciales incorrectas",
-          variant: "destructive",
-        });
+        if (response.status === 429) {
+          setIsBlocked(true);
+          setBlockedUntil(data.blockedUntil ? new Date(data.blockedUntil).toLocaleString('es-ES') : null);
+          toast({
+            title: "Cuenta bloqueada",
+            description: data.message,
+            variant: "destructive",
+          });
+        } else if (response.status === 401) {
+          setRemainingAttempts(data.remainingAttempts);
+          if (data.remainingAttempts === 0) {
+            setIsBlocked(true);
+            setBlockedUntil(data.blockedUntil ? new Date(data.blockedUntil).toLocaleString('es-ES') : null);
+          }
+          toast({
+            title: "Error de login",
+            description: data.message,
+            variant: "destructive",
+          });
+        } else {
+          toast({
+            title: "Error de login",
+            description: data.message || "Credenciales incorrectas",
+            variant: "destructive",
+          });
+        }
       }
     } catch (error) {
       toast({
@@ -95,10 +119,29 @@ export default function AdminLogin() {
               <Button
                 type="submit"
                 className="w-full"
-                disabled={loading}
+                disabled={loading || isBlocked}
               >
-                {loading ? 'Iniciando sesión...' : 'Iniciar Sesión'}
+                {loading ? 'Iniciando sesión...' : isBlocked ? 'Cuenta bloqueada' : 'Iniciar Sesión'}
               </Button>
+              
+              {/* Indicadores de seguridad */}
+              {remainingAttempts !== null && remainingAttempts > 0 && (
+                <div className="text-center text-sm text-orange-600 bg-orange-50 p-2 rounded">
+                  Intentos restantes: {remainingAttempts}
+                </div>
+              )}
+              
+              {isBlocked && blockedUntil && (
+                <div className="text-center text-sm text-red-600 bg-red-50 p-2 rounded">
+                  Cuenta bloqueada hasta: {blockedUntil}
+                </div>
+              )}
+              
+              {remainingAttempts === 0 && !isBlocked && (
+                <div className="text-center text-sm text-red-600 bg-red-50 p-2 rounded">
+                  Último intento. La próxima vez se bloqueará la cuenta.
+                </div>
+              )}
             </form>
           </CardContent>
         </Card>

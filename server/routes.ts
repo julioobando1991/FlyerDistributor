@@ -18,6 +18,96 @@ const RECAPTCHA_SECRET_KEY = process.env.RECAPTCHA_SECRET_KEY;
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
+// Sistema de rate limiting para intentos de login
+interface LoginAttempt {
+  ip: string;
+  attempts: number;
+  lastAttempt: number;
+  blockedUntil: number | null;
+}
+
+const loginAttempts = new Map<string, LoginAttempt>();
+const MAX_LOGIN_ATTEMPTS = 5;
+const BLOCK_DURATION = 15 * 60 * 1000; // 15 minutos en milisegundos
+const ATTEMPT_RESET_TIME = 60 * 60 * 1000; // 1 hora en milisegundos
+
+// Función para limpiar intentos antiguos (ejecutar cada hora)
+setInterval(() => {
+  const now = Date.now();
+  for (const [ip, attempt] of loginAttempts.entries()) {
+    if (now - attempt.lastAttempt > ATTEMPT_RESET_TIME) {
+      loginAttempts.delete(ip);
+    }
+  }
+}, 60 * 60 * 1000); // Limpiar cada hora
+
+// Middleware para verificar rate limiting
+function checkLoginRateLimit(ip: string): { allowed: boolean; remainingAttempts: number; blockedUntil?: number } {
+  const now = Date.now();
+  const attempt = loginAttempts.get(ip);
+  
+  if (!attempt) {
+    return { allowed: true, remainingAttempts: MAX_LOGIN_ATTEMPTS };
+  }
+  
+  // Si está bloqueado, verificar si ya pasó el tiempo
+  if (attempt.blockedUntil && now < attempt.blockedUntil) {
+    return { 
+      allowed: false, 
+      remainingAttempts: 0, 
+      blockedUntil: attempt.blockedUntil 
+    };
+  }
+  
+  // Si pasó el tiempo de bloqueo, resetear
+  if (attempt.blockedUntil && now >= attempt.blockedUntil) {
+    loginAttempts.delete(ip);
+    return { allowed: true, remainingAttempts: MAX_LOGIN_ATTEMPTS };
+  }
+  
+  // Si pasó mucho tiempo desde el último intento, resetear
+  if (now - attempt.lastAttempt > ATTEMPT_RESET_TIME) {
+    loginAttempts.delete(ip);
+    return { allowed: true, remainingAttempts: MAX_LOGIN_ATTEMPTS };
+  }
+  
+  return { 
+    allowed: attempt.attempts < MAX_LOGIN_ATTEMPTS, 
+    remainingAttempts: Math.max(0, MAX_LOGIN_ATTEMPTS - attempt.attempts)
+  };
+}
+
+// Función para registrar intento fallido
+function recordFailedAttempt(ip: string) {
+  const now = Date.now();
+  const attempt = loginAttempts.get(ip);
+  
+  if (!attempt) {
+    loginAttempts.set(ip, {
+      ip,
+      attempts: 1,
+      lastAttempt: now,
+      blockedUntil: null
+    });
+    return;
+  }
+  
+  attempt.attempts++;
+  attempt.lastAttempt = now;
+  
+  // Si alcanzó el límite, bloquear
+  if (attempt.attempts >= MAX_LOGIN_ATTEMPTS) {
+    attempt.blockedUntil = now + BLOCK_DURATION;
+  }
+  
+  loginAttempts.set(ip, attempt);
+}
+
+// Función para registrar intento exitoso
+function recordSuccessfulAttempt(ip: string) {
+  loginAttempts.delete(ip);
+}
+
 // Función para enviar email de notificación
 async function sendNotificationEmail(inquiry: any) {
   try {
@@ -76,10 +166,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Endpoint de login de admin
   app.post("/api/admin/login", async (req, res) => {
-    const { username, password } = req.body;
-    if (username !== ADMIN_USERNAME || password !== ADMIN_PASSWORD) {
-      return res.status(401).json({ success: false, message: "Usuario o contraseña incorrectos" });
+    const ip = req.headers["x-forwarded-for"] || req.socket.remoteAddress || 'unknown';
+    const ipString = Array.isArray(ip) ? ip[0] : ip;
+    
+    // Verificar rate limiting
+    const rateLimit = checkLoginRateLimit(ipString);
+    
+    if (!rateLimit.allowed) {
+      const blockedUntil = rateLimit.blockedUntil ? new Date(rateLimit.blockedUntil).toLocaleString('es-ES') : '';
+      return res.status(429).json({ 
+        success: false, 
+        message: `Demasiados intentos fallidos. Intenta de nuevo después de ${blockedUntil}`,
+        blockedUntil: rateLimit.blockedUntil
+      });
     }
+    
+    const { username, password } = req.body;
+    
+    if (username !== ADMIN_USERNAME || password !== ADMIN_PASSWORD) {
+      // Registrar intento fallido
+      recordFailedAttempt(ipString);
+      
+      const remainingAttempts = rateLimit.remainingAttempts - 1;
+      const message = remainingAttempts > 0 
+        ? `Usuario o contraseña incorrectos. Te quedan ${remainingAttempts} intentos.`
+        : `Usuario o contraseña incorrectos. Cuenta bloqueada por 15 minutos.`;
+      
+      return res.status(401).json({ 
+        success: false, 
+        message,
+        remainingAttempts
+      });
+    }
+    
+    // Login exitoso - limpiar intentos fallidos
+    recordSuccessfulAttempt(ipString);
+    
     const token = jwt.sign({ username }, JWT_SECRET, { expiresIn: "2h" });
     res.json({ success: true, token });
   });
@@ -201,20 +323,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let country = null, city = null, lat = null, lon = null;
       if (type === 'pageview' || type === 'contact') {
         try {
-          // Usar ip-api.com para geolocalización gratuita
+          // Usar ip-api.com para geolocalización gratuita con más campos
           const ipToQuery = Array.isArray(ip) ? ip[0] : ip;
           if (ipToQuery && typeof ipToQuery === 'string' && !ipToQuery.startsWith('::1') && ipToQuery !== '127.0.0.1') {
-            const geoRes = await fetch(`http://ip-api.com/json/${ipToQuery}?fields=status,country,city,lat,lon`);
+            const geoRes = await fetch(`http://ip-api.com/json/${ipToQuery}?fields=status,country,countryCode,region,regionName,city,zip,lat,lon,timezone,isp,org`);
             const geo = await geoRes.json();
             if (geo.status === 'success') {
               country = geo.country;
               city = geo.city;
               lat = geo.lat?.toString();
               lon = geo.lon?.toString();
+              
+              // Agregar información adicional al evento
+              if (details && typeof details === 'object') {
+                details.region = geo.regionName;
+                details.timezone = geo.timezone;
+                details.isp = geo.isp;
+                details.org = geo.org;
+              }
             }
           }
         } catch (geoErr) {
           // No bloquear si falla la geolocalización
+          console.log('Error en geolocalización:', geoErr);
         }
       }
 
@@ -306,7 +437,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Mapa de calor geográfico: solo visitas (pageview) con lat/lon
       const geoPageviews = filteredEvents.filter(e => e.type === 'pageview' && e.lat && e.lon);
-      const geoPoints = geoPageviews.map(e => ({ lat: parseFloat(e.lat), lon: parseFloat(e.lon), city: e.city, country: e.country }));
+      
+      // Agrupar visitas por ubicación para evitar duplicados y contar visitas
+      const locationMap: Record<string, {
+        lat: number;
+        lon: number;
+        city: string;
+        country: string;
+        visits: number;
+        lastVisit: string;
+        pages: string[];
+        devices: { mobile: number; desktop: number };
+      }> = {};
+      
+      geoPageviews.forEach(e => {
+        const key = `${e.lat},${e.lon}`;
+        if (!locationMap[key]) {
+          locationMap[key] = {
+            lat: parseFloat(e.lat),
+            lon: parseFloat(e.lon),
+            city: e.city || 'Ciudad desconocida',
+            country: e.country || 'País desconocido',
+            visits: 0,
+            lastVisit: e.timestamp,
+            pages: [],
+            devices: { mobile: 0, desktop: 0 }
+          };
+        }
+        
+        locationMap[key].visits++;
+        if (e.timestamp > locationMap[key].lastVisit) {
+          locationMap[key].lastVisit = e.timestamp;
+        }
+        if (!locationMap[key].pages.includes(e.page)) {
+          locationMap[key].pages.push(e.page);
+        }
+        
+        const device = e.details?.device;
+        if (device === 'mobile') {
+          locationMap[key].devices.mobile++;
+        } else if (device === 'desktop') {
+          locationMap[key].devices.desktop++;
+        }
+      });
+      
+      const geoPoints = Object.values(locationMap).map(location => ({
+        ...location,
+        lastVisit: new Date(location.lastVisit).toLocaleDateString('es-ES', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        })
+      }));
 
       res.json({
         success: true,
@@ -410,6 +594,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.send(csv);
     } catch (error) {
       res.status(500).json({ success: false, message: "Error al exportar analytics" });
+    }
+  });
+
+  // Endpoint para obtener estadísticas de seguridad
+  app.get("/api/admin/security-stats", requireAdminAuth, async (_req, res) => {
+    try {
+      const now = Date.now();
+      const blockedIPs = Array.from(loginAttempts.entries())
+        .filter(([_, attempt]) => attempt.blockedUntil && now < attempt.blockedUntil)
+        .map(([ip, attempt]) => ({
+          ip,
+          attempts: attempt.attempts,
+          lastAttempt: new Date(attempt.lastAttempt).toLocaleString('es-ES'),
+          blockedUntil: new Date(attempt.blockedUntil!).toLocaleString('es-ES'),
+          remainingBlockTime: Math.ceil((attempt.blockedUntil! - now) / 1000 / 60) // minutos restantes
+        }));
+      
+      const recentAttempts = Array.from(loginAttempts.entries())
+        .filter(([_, attempt]) => now - attempt.lastAttempt < 24 * 60 * 60 * 1000) // últimos 24 horas
+        .map(([ip, attempt]) => ({
+          ip,
+          attempts: attempt.attempts,
+          lastAttempt: new Date(attempt.lastAttempt).toLocaleString('es-ES'),
+          isBlocked: attempt.blockedUntil && now < attempt.blockedUntil
+        }))
+        .sort((a, b) => b.attempts - a.attempts);
+      
+      res.json({
+        success: true,
+        stats: {
+          totalBlockedIPs: blockedIPs.length,
+          totalRecentAttempts: recentAttempts.length,
+          blockedIPs,
+          recentAttempts
+        }
+      });
+    } catch (error) {
+      res.status(500).json({ success: false, message: "Error al obtener estadísticas de seguridad" });
     }
   });
 

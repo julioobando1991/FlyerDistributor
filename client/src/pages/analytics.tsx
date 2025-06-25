@@ -158,6 +158,26 @@ export default function AnalyticsPage() {
   const geoPoints = analytics?.geoPoints || [];
   const hasGeo = geoPoints.length > 0;
 
+  // Calcular el máximo de visitas para escalar los tamaños de los marcadores
+  const maxVisits = geoPoints.length > 0 ? Math.max(...geoPoints.map((p: any) => p.visits || 1)) : 1;
+
+  // Función para obtener el tamaño del marcador basado en las visitas
+  const getMarkerSize = (visits: number) => {
+    const minSize = 8;
+    const maxSize = 25;
+    const ratio = visits / maxVisits;
+    return Math.max(minSize, Math.min(maxSize, minSize + (ratio * (maxSize - minSize))));
+  };
+
+  // Función para obtener el color del marcador basado en las visitas
+  const getMarkerColor = (visits: number) => {
+    const ratio = visits / maxVisits;
+    if (ratio > 0.8) return '#ff3b30'; // Rojo para muchas visitas
+    if (ratio > 0.5) return '#ff9500'; // Naranja
+    if (ratio > 0.2) return '#ffcc00'; // Amarillo
+    return '#25D366'; // Verde para pocas visitas
+  };
+
   // Scroll: datos para gráficos
   const scrolls = analytics?.scrolls || [];
 
@@ -310,29 +330,111 @@ export default function AnalyticsPage() {
                   {/* Mapa de calor geográfico */}
                   <div>
                     <h3 className="font-semibold mb-2">Mapa de Calor Geográfico</h3>
-                    <div className="w-full h-[400px] rounded-2xl overflow-hidden shadow">
-                      <MapContainer center={[-1.8312, -78.1834]} zoom={6} style={{ height: '100%', width: '100%' }} scrollWheelZoom={true}>
-                        <TileLayer
-                          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                          attribution="&copy; <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors"
-                        />
-                        <MarkerClusterGroup>
-                          {geoPoints.map((point: any, idx: number) => (
-                            <CircleMarker
-                              key={idx}
-                              center={[point.lat, point.lon]}
-                              radius={12}
-                              pathOptions={{ color: '#25D366', fillColor: '#25D366', fillOpacity: 0.5 }}
-                            >
-                              <LeafletTooltip direction="top" offset={[0, -10]} opacity={1} permanent>
-                                <span>{point.city}, {point.country}</span>
-                              </LeafletTooltip>
-                            </CircleMarker>
-                          ))}
-                        </MarkerClusterGroup>
-                      </MapContainer>
+                    <div className="relative">
+                      <div className="w-full h-[400px] rounded-2xl overflow-hidden shadow">
+                        <MapContainer center={[-1.8312, -78.1834]} zoom={6} style={{ height: '100%', width: '100%' }} scrollWheelZoom={true}>
+                          <TileLayer
+                            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                            attribution="&copy; <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors"
+                          />
+                          <MarkerClusterGroup>
+                            {geoPoints.map((point: any, idx: number) => (
+                              <CircleMarker
+                                key={idx}
+                                center={[point.lat, point.lon]}
+                                radius={getMarkerSize(point.visits || 1)}
+                                pathOptions={{ color: getMarkerColor(point.visits || 1), fillColor: getMarkerColor(point.visits || 1), fillOpacity: 0.5 }}
+                              >
+                                <LeafletTooltip direction="top" offset={[0, -10]} opacity={1} permanent>
+                                  <div className="text-xs">
+                                    <div className="font-bold">{point.city}, {point.country}</div>
+                                    <div>Visitas: {point.visits}</div>
+                                    <div>Última visita: {point.lastVisit}</div>
+                                    <div>Páginas: {point.pages?.length || 0}</div>
+                                    <div>Dispositivos: {point.devices?.mobile || 0} móvil, {point.devices?.desktop || 0} escritorio</div>
+                                  </div>
+                                </LeafletTooltip>
+                              </CircleMarker>
+                            ))}
+                          </MarkerClusterGroup>
+                        </MapContainer>
+                      </div>
+                      
+                      {/* Leyenda del mapa */}
+                      <div className="absolute top-4 right-4 bg-white p-3 rounded-lg shadow-lg text-xs">
+                        <div className="font-semibold mb-2">Leyenda</div>
+                        <div className="space-y-1">
+                          <div className="flex items-center">
+                            <div className="w-3 h-3 rounded-full bg-red-500 mr-2"></div>
+                            <span>Muchas visitas</span>
+                          </div>
+                          <div className="flex items-center">
+                            <div className="w-3 h-3 rounded-full bg-orange-500 mr-2"></div>
+                            <span>Visitas moderadas</span>
+                          </div>
+                          <div className="flex items-center">
+                            <div className="w-3 h-3 rounded-full bg-yellow-500 mr-2"></div>
+                            <span>Algunas visitas</span>
+                          </div>
+                          <div className="flex items-center">
+                            <div className="w-3 h-3 rounded-full bg-green-500 mr-2"></div>
+                            <span>Pocas visitas</span>
+                          </div>
+                        </div>
+                        <div className="mt-2 pt-2 border-t text-gray-500">
+                          Tamaño = Cantidad de visitas
+                        </div>
+                      </div>
                     </div>
                     <div className="text-xs text-gray-500 mt-2">* Solo se muestran visitas públicas (no admin) con geolocalización. Los puntos cercanos se agrupan automáticamente.</div>
+                    
+                    {/* Tabla de estadísticas geográficas */}
+                    {hasGeo && (
+                      <div className="mt-4">
+                        <h4 className="font-semibold mb-3">Estadísticas por Ubicación</h4>
+                        <div className="overflow-x-auto">
+                          <table className="w-full border-collapse border border-gray-300 text-xs">
+                            <thead>
+                              <tr className="bg-gray-50">
+                                <th className="border border-gray-300 px-2 py-1 text-left">Ubicación</th>
+                                <th className="border border-gray-300 px-2 py-1 text-center">Visitas</th>
+                                <th className="border border-gray-300 px-2 py-1 text-center">Páginas</th>
+                                <th className="border border-gray-300 px-2 py-1 text-center">Móvil</th>
+                                <th className="border border-gray-300 px-2 py-1 text-center">Escritorio</th>
+                                <th className="border border-gray-300 px-2 py-1 text-center">Última Visita</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {geoPoints
+                                .sort((a: any, b: any) => (b.visits || 0) - (a.visits || 0))
+                                .map((point: any, idx: number) => (
+                                  <tr key={idx} className="hover:bg-gray-50">
+                                    <td className="border border-gray-300 px-2 py-1">
+                                      <div className="font-medium">{point.city}</div>
+                                      <div className="text-gray-500">{point.country}</div>
+                                    </td>
+                                    <td className="border border-gray-300 px-2 py-1 text-center font-bold">
+                                      {point.visits}
+                                    </td>
+                                    <td className="border border-gray-300 px-2 py-1 text-center">
+                                      {point.pages?.length || 0}
+                                    </td>
+                                    <td className="border border-gray-300 px-2 py-1 text-center">
+                                      {point.devices?.mobile || 0}
+                                    </td>
+                                    <td className="border border-gray-300 px-2 py-1 text-center">
+                                      {point.devices?.desktop || 0}
+                                    </td>
+                                    <td className="border border-gray-300 px-2 py-1 text-center text-xs">
+                                      {point.lastVisit}
+                                    </td>
+                                  </tr>
+                                ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   {/* Tabla de visitas por dispositivo */}
