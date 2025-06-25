@@ -1,5 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { Rocket, Play } from "lucide-react";
+import { motion } from "framer-motion";
+
+const MotionButton = motion(Button);
 
 export default function HeroSection() {
   const scrollToContact = () => {
@@ -17,59 +20,108 @@ export default function HeroSection() {
   };
 
   return (
-    <section className="bg-gradient-to-br from-primary to-primary-dark text-white py-20">
+    <section className="py-20 bg-gradient-to-br from-blue-900 via-green-400 to-white dark:from-blue-950 dark:via-green-900 dark:to-neutral-dark bg-background transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
-          <div>
-            <h1 className="text-4xl lg:text-6xl font-bold leading-tight mb-6">
-              Amplía tu Alcance Comercial con Nuestro Servicio de
-              <span className="text-blue-200"> Distribución de Folletos</span>
-            </h1>
-            <p className="text-xl text-blue-100 mb-8 leading-relaxed">
-              Colocamos tus folletos estratégicamente en mostradores de negocios de alta afluencia. 
-              Llega a más clientes potenciales sin el costo de publicidad tradicional.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4">
-              <Button 
+        <motion.div
+          className="grid lg:grid-cols-2 gap-16 items-center"
+          initial="hidden"
+          animate="visible"
+          variants={{
+            hidden: {},
+            visible: {
+              transition: {
+                staggerChildren: 0.15
+              }
+            }
+          }}
+        >
+          <motion.div
+            variants={{
+              hidden: { opacity: 0, y: 40 },
+              visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: "easeOut" } }
+            }}
+          >
+            <motion.h1
+              className="text-5xl font-extrabold text-blue-900 mb-6 leading-tight dark:text-green-200"
+              variants={{
+                hidden: { opacity: 0, y: 40 },
+                visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: "easeOut" } }
+              }}
+            >
+              Publicitas: <span className="text-green-500">Publicidad Directa</span> en Ecuador
+            </motion.h1>
+            <motion.p
+              className="text-xl text-blue-800 mb-8 dark:text-green-100"
+              variants={{
+                hidden: { opacity: 0, y: 40 },
+                visible: { opacity: 1, y: 0, transition: { duration: 0.7, delay: 0.1, ease: "easeOut" } }
+              }}
+            >
+              Llega a miles de clientes en Quito y todo Ecuador con la mejor red de distribución de folletos y material promocional. ¡Impulsa tu negocio hoy!
+            </motion.p>
+            <motion.div
+              className="flex flex-col sm:flex-row gap-4"
+              variants={{
+                hidden: { opacity: 0, y: 40 },
+                visible: { opacity: 1, y: 0, transition: { duration: 0.7, delay: 0.2, ease: "easeOut" } }
+              }}
+            >
+              <MotionButton
                 onClick={scrollToContact}
-                className="bg-white text-primary px-8 py-4 rounded-lg font-semibold hover:bg-blue-50 transition-colors h-auto"
+                className="bg-green-500 text-white px-8 py-4 rounded-lg font-semibold hover:bg-green-600 transition-colors h-auto shadow-lg"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.97 }}
               >
                 <Rocket className="h-5 w-5 mr-2" />
                 Comenzar Ahora
-              </Button>
-              <Button 
+              </MotionButton>
+              <MotionButton
                 variant="outline"
                 onClick={scrollToProcess}
-                className="border-2 border-white text-white px-8 py-4 rounded-lg font-semibold hover:bg-white hover:text-primary transition-colors h-auto"
+                className="border-2 border-green-500 text-green-700 px-8 py-4 rounded-lg font-semibold hover:bg-green-50 transition-colors h-auto"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.97 }}
               >
                 <Play className="h-5 w-5 mr-2" />
                 Ver Cómo Funciona
-              </Button>
-            </div>
-            <div className="flex items-center mt-8 space-x-8">
-              <div className="text-center">
-                <div className="text-3xl font-bold">500+</div>
-                <div className="text-blue-200 text-sm">Negocios Aliados</div>
-              </div>
-              <div className="text-center">
-                <div className="text-3xl font-bold">50k+</div>
-                <div className="text-blue-200 text-sm">Folletos Distribuidos</div>
-              </div>
-              <div className="text-center">
-                <div className="text-3xl font-bold">95%</div>
-                <div className="text-blue-200 text-sm">Satisfacción Cliente</div>
-              </div>
-            </div>
-          </div>
-          <div className="lg:pl-8">
+              </MotionButton>
+            </motion.div>
+            <motion.div
+              className="flex items-center mt-8 space-x-8"
+              variants={{
+                hidden: { opacity: 0, y: 40 },
+                visible: { opacity: 1, y: 0, transition: { duration: 0.7, delay: 0.3, ease: "easeOut" } }
+              }}
+            >
+              <motion.div className="text-center" whileHover={{ scale: 1.08 }}>
+                <div className="text-3xl font-bold text-green-600 dark:text-green-300">1000+</div>
+                <div className="text-green-900 text-sm dark:text-green-200">Negocios Aliados</div>
+              </motion.div>
+              <motion.div className="text-center" whileHover={{ scale: 1.08 }}>
+                <div className="text-3xl font-bold text-green-600">100k+</div>
+                <div className="text-green-900 text-sm">Folletos Distribuidos</div>
+              </motion.div>
+              <motion.div className="text-center" whileHover={{ scale: 1.08 }}>
+                <div className="text-3xl font-bold text-green-600">98%</div>
+                <div className="text-green-900 text-sm">Satisfacción Cliente</div>
+              </motion.div>
+            </motion.div>
+          </motion.div>
+          <motion.div
+            className="lg:pl-8"
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.8, delay: 0.4, ease: "easeOut" }}
+          >
             <img
-              src="https://images.unsplash.com/photo-1560472354-b33ff0c44a43?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600"
-              alt="Folletos profesionales en mostrador de negocio"
+              src="https://images.unsplash.com/photo-1464983953574-0892a716854b?auto=format&fit=crop&w=800&q=80"
+              alt="Promoción de Publicitas en Ecuador"
               className="rounded-2xl shadow-2xl w-full h-auto"
+              loading="lazy"
               onError={e => (e.currentTarget.src = 'https://via.placeholder.com/800x600?text=Imagen+no+disponible')}
             />
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       </div>
     </section>
   );

@@ -8,6 +8,8 @@ import bcrypt from "bcryptjs";
 import { Resend } from 'resend';
 import { db } from "../server/db";
 import { Parser as Json2CsvParser } from "json2csv";
+import path from "path";
+import express from "express";
 
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "admin";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "admin123";
@@ -453,6 +455,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       res.status(500).json({ success: false, message: "Error al exportar analytics" });
     }
+  });
+
+  // Servir sitemap.xml y robots.txt
+  app.get("/sitemap.xml", (req, res) => {
+    res.sendFile(path.join(process.cwd(), "sitemap.xml"));
+  });
+
+  app.get("/robots.txt", (req, res) => {
+    res.sendFile(path.join(process.cwd(), "robots.txt"));
   });
 
   const httpServer = createServer(app);

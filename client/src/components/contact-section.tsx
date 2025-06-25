@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { MapPin, Phone, Mail, Send } from "lucide-react";
 import ReCAPTCHA from "react-google-recaptcha";
+import { motion } from "framer-motion";
 
 export default function ContactSection() {
   const { toast } = useToast();
@@ -73,16 +74,37 @@ export default function ContactSection() {
   };
 
   return (
-    <section id="contacto" className="py-20 bg-neutral-light">
+    <section id="contacto" className="py-20 bg-background transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
+        <motion.div
+          className="text-center mb-16"
+          initial={{ opacity: 0, y: 40 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.7, ease: "easeOut" }}
+        >
           <h2 className="text-4xl font-bold text-neutral-dark mb-4">Comienza Tu Campaña Hoy</h2>
           <p className="text-xl text-neutral">Completa el formulario y te contactaremos en menos de 24 horas</p>
-        </div>
-
-        <div className="grid lg:grid-cols-2 gap-16">
-          <div>
-            <div className="bg-white p-8 rounded-2xl shadow-xl">
+        </motion.div>
+        <motion.div
+          className="grid lg:grid-cols-2 gap-16"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.2 }}
+          variants={{
+            hidden: {},
+            visible: {
+              transition: { staggerChildren: 0.15 }
+            }
+          }}
+        >
+          <motion.div
+            variants={{
+              hidden: { opacity: 0, y: 40 },
+              visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: "easeOut" } }
+            }}
+          >
+            <div className="bg-white dark:bg-neutral-dark p-8 rounded-2xl shadow-xl text-neutral-dark dark:text-foreground">
               <h3 className="text-2xl font-semibold text-neutral-dark mb-6">Solicitar Presupuesto</h3>
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
@@ -107,7 +129,7 @@ export default function ContactSection() {
                         <FormItem>
                           <FormLabel>Empresa</FormLabel>
                           <FormControl>
-                            <Input placeholder="Nombre de tu empresa" {...field} />
+                            <Input placeholder="Nombre de tu empresa" {...field} value={(field.value ?? "") + ""} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -136,7 +158,7 @@ export default function ContactSection() {
                         <FormItem>
                           <FormLabel>Teléfono *</FormLabel>
                           <FormControl>
-                            <Input type="tel" placeholder="+34 600 000 000" {...field} />
+                            <Input type="tel" placeholder="+593 98 409 8213" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -205,6 +227,7 @@ export default function ContactSection() {
                             rows={4} 
                             placeholder="Cuéntanos sobre tu proyecto, objetivos y cualquier requerimiento especial..." 
                             {...field} 
+                            value={(field.value ?? "") + ""}
                           />
                         </FormControl>
                         <FormMessage />
@@ -215,7 +238,7 @@ export default function ContactSection() {
                   {/* reCAPTCHA */}
                   <div className="flex justify-center">
                     <ReCAPTCHA
-                      sitekey={process.env.NODE_ENV === 'production' ? '6Lc5uGwrAAAAAGVyWzgknZ85AWmVdvh0EbBuIAoa' : '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI'}
+                      sitekey="6Lc5uGwrAAAAAGVyWzgknZ85AWmVdvh0EbBuIAoa"
                       onChange={handleRecaptchaChange}
                     />
                   </div>
@@ -231,76 +254,82 @@ export default function ContactSection() {
                 </form>
               </Form>
             </div>
-          </div>
+          </motion.div>
+          <motion.div
+            variants={{
+              hidden: { opacity: 0, y: 40 },
+              visible: { opacity: 1, y: 0, transition: { duration: 0.7, delay: 0.1, ease: "easeOut" } }
+            }}
+          >
+            <div className="space-y-8">
+              <div className="bg-white dark:bg-neutral-dark p-8 rounded-2xl shadow-xl text-neutral-dark dark:text-foreground">
+                <h3 className="text-2xl font-semibold text-neutral-dark mb-6">Información de Contacto</h3>
+                <div className="space-y-4">
+                  <div className="flex items-center space-x-4">
+                    <div className="bg-primary/10 p-3 rounded-full">
+                      <Phone className="h-6 w-6 text-primary" />
+                    </div>
+                    <div>
+                      <p className="font-semibold text-neutral-dark">Teléfono</p>
+                      <p className="text-neutral">+593984098213</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center space-x-4">
+                    <div className="bg-primary/10 p-3 rounded-full">
+                      <Mail className="h-6 w-6 text-primary" />
+                    </div>
+                    <div>
+                      <p className="font-semibold text-neutral-dark">Email</p>
+                      <p className="text-neutral">jobbyjc@gmail.com</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center space-x-4">
+                    <div className="bg-primary/10 p-3 rounded-full">
+                      <MapPin className="h-6 w-6 text-primary" />
+                    </div>
+                    <div>
+                      <p className="font-semibold text-neutral-dark">Ubicación</p>
+                      <p className="text-neutral">Quito, Ecuador</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
 
-          <div className="space-y-8">
-            <div className="bg-white p-8 rounded-2xl shadow-xl">
-              <h3 className="text-2xl font-semibold text-neutral-dark mb-6">Información de Contacto</h3>
-              <div className="space-y-4">
-                <div className="flex items-center space-x-4">
-                  <div className="bg-primary/10 p-3 rounded-full">
-                    <Phone className="h-6 w-6 text-primary" />
+              <div className="bg-white dark:bg-neutral-dark p-8 rounded-2xl shadow-xl text-neutral-dark dark:text-foreground">
+                <h3 className="text-2xl font-semibold text-neutral-dark mb-6">¿Por qué elegirnos?</h3>
+                <div className="space-y-4">
+                  <div className="flex items-start space-x-3">
+                    <div className="bg-green-100 p-2 rounded-full mt-1">
+                      <div className="w-2 h-2 bg-green-600 rounded-full"></div>
+                    </div>
+                    <div>
+                      <p className="font-semibold text-neutral-dark">Entrega Rápida</p>
+                      <p className="text-neutral text-sm">Distribución en 24-48 horas</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="font-semibold text-neutral-dark">Teléfono</p>
-                    <p className="text-neutral">+34 600 000 000</p>
+                  <div className="flex items-start space-x-3">
+                    <div className="bg-green-100 p-2 rounded-full mt-1">
+                      <div className="w-2 h-2 bg-green-600 rounded-full"></div>
+                    </div>
+                    <div>
+                      <p className="font-semibold text-neutral-dark">Cobertura Completa</p>
+                      <p className="text-neutral text-sm">Cobertura en Quito y principales ciudades de Ecuador</p>
+                    </div>
                   </div>
-                </div>
-                <div className="flex items-center space-x-4">
-                  <div className="bg-primary/10 p-3 rounded-full">
-                    <Mail className="h-6 w-6 text-primary" />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-neutral-dark">Email</p>
-                    <p className="text-neutral">info@flyerdistribucion.com</p>
-                  </div>
-                </div>
-                <div className="flex items-center space-x-4">
-                  <div className="bg-primary/10 p-3 rounded-full">
-                    <MapPin className="h-6 w-6 text-primary" />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-neutral-dark">Ubicación</p>
-                    <p className="text-neutral">Madrid, España</p>
+                  <div className="flex items-start space-x-3">
+                    <div className="bg-green-100 p-2 rounded-full mt-1">
+                      <div className="w-2 h-2 bg-green-600 rounded-full"></div>
+                    </div>
+                    <div>
+                      <p className="font-semibold text-neutral-dark">Reportes Detallados</p>
+                      <p className="text-neutral text-sm">Seguimiento completo de la campaña</p>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
-
-            <div className="bg-white p-8 rounded-2xl shadow-xl">
-              <h3 className="text-2xl font-semibold text-neutral-dark mb-6">¿Por qué elegirnos?</h3>
-              <div className="space-y-4">
-                <div className="flex items-start space-x-3">
-                  <div className="bg-green-100 p-2 rounded-full mt-1">
-                    <div className="w-2 h-2 bg-green-600 rounded-full"></div>
-                  </div>
-                  <div>
-                    <p className="font-semibold text-neutral-dark">Entrega Rápida</p>
-                    <p className="text-neutral text-sm">Distribución en 24-48 horas</p>
-                  </div>
-                </div>
-                <div className="flex items-start space-x-3">
-                  <div className="bg-green-100 p-2 rounded-full mt-1">
-                    <div className="w-2 h-2 bg-green-600 rounded-full"></div>
-                  </div>
-                  <div>
-                    <p className="font-semibold text-neutral-dark">Cobertura Completa</p>
-                    <p className="text-neutral text-sm">Toda la Comunidad de Madrid</p>
-                  </div>
-                </div>
-                <div className="flex items-start space-x-3">
-                  <div className="bg-green-100 p-2 rounded-full mt-1">
-                    <div className="w-2 h-2 bg-green-600 rounded-full"></div>
-                  </div>
-                  <div>
-                    <p className="font-semibold text-neutral-dark">Reportes Detallados</p>
-                    <p className="text-neutral text-sm">Seguimiento completo de la campaña</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       </div>
     </section>
   );

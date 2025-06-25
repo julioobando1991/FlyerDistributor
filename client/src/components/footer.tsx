@@ -2,7 +2,7 @@ import { Send } from "lucide-react";
 
 export default function Footer() {
   return (
-    <footer className="bg-neutral-dark text-white py-16">
+    <footer className="bg-background text-foreground py-16 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
           <div>
@@ -10,7 +10,7 @@ export default function Footer() {
               <Send className="h-6 w-6 mr-2" />
               FlyerDistribución
             </div>
-            <p className="text-gray-300 mb-6">
+            <p className="text-gray-300 dark:text-gray-400 mb-6">
               Tu partner estratégico en distribución de folletos. Conectamos tu negocio con clientes potenciales 
               a través de ubicaciones estratégicas.
             </p>
@@ -40,59 +40,59 @@ export default function Footer() {
 
           <div>
             <h3 className="text-lg font-semibold mb-4">Servicios</h3>
-            <ul className="space-y-2 text-gray-300">
-              <li><a href="#" className="hover:text-white transition-colors">Distribución de Folletos</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Ubicaciones Premium</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Reportes y Seguimiento</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Consultoría de Marketing</a></li>
+            <ul className="space-y-2 text-gray-300 dark:text-gray-400">
+              <li><a href="#" className="text-gray-300 dark:text-gray-400 hover:text-white dark:hover:text-secondary transition-colors">Distribución de Folletos</a></li>
+              <li><a href="#" className="text-gray-300 dark:text-gray-400 hover:text-white dark:hover:text-secondary transition-colors">Ubicaciones Premium</a></li>
+              <li><a href="#" className="text-gray-300 dark:text-gray-400 hover:text-white dark:hover:text-secondary transition-colors">Reportes y Seguimiento</a></li>
+              <li><a href="#" className="text-gray-300 dark:text-gray-400 hover:text-white dark:hover:text-secondary transition-colors">Consultoría de Marketing</a></li>
             </ul>
           </div>
 
           <div>
             <h3 className="text-lg font-semibold mb-4">Empresa</h3>
-            <ul className="space-y-2 text-gray-300">
-              <li><a href="#" className="hover:text-white transition-colors">Sobre Nosotros</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Nuestro Equipo</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Casos de Éxito</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Blog</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Trabajar con Nosotros</a></li>
+            <ul className="space-y-2 text-gray-300 dark:text-gray-400">
+              <li><a href="#" className="text-gray-300 dark:text-gray-400 hover:text-white dark:hover:text-secondary transition-colors">Sobre Nosotros</a></li>
+              <li><a href="#" className="text-gray-300 dark:text-gray-400 hover:text-white dark:hover:text-secondary transition-colors">Nuestro Equipo</a></li>
+              <li><a href="#" className="text-gray-300 dark:text-gray-400 hover:text-white dark:hover:text-secondary transition-colors">Casos de Éxito</a></li>
+              <li><a href="#" className="text-gray-300 dark:text-gray-400 hover:text-white dark:hover:text-secondary transition-colors">Blog</a></li>
+              <li><a href="#" className="text-gray-300 dark:text-gray-400 hover:text-white dark:hover:text-secondary transition-colors">Trabajar con Nosotros</a></li>
             </ul>
           </div>
 
           <div>
             <h3 className="text-lg font-semibold mb-4">Contacto</h3>
-            <ul className="space-y-2 text-gray-300">
+            <ul className="space-y-2 text-gray-300 dark:text-gray-400">
               <li className="flex items-center">
                 <svg className="h-4 w-4 mr-2" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
                 </svg>
-                Calle Mayor 123, Madrid
+                Av. Amazonas y Colón, Quito
               </li>
               <li className="flex items-center">
                 <svg className="h-4 w-4 mr-2" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
                 </svg>
-                +34 91 123 45 67
+                +593984098213
               </li>
               <li className="flex items-center">
                 <svg className="h-4 w-4 mr-2" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
                 </svg>
-                info@flyerdistribucion.es
+                jobbyjc@gmail.com
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="border-t border-gray-600 mt-12 pt-8">
+        <div className="border-t border-gray-600 dark:border-gray-700 mt-12 pt-8">
           <div className="flex flex-col md:flex-row justify-between items-center">
-            <p className="text-gray-300 text-sm">
-              © 2024 FlyerDistribución. Todos los derechos reservados.
+            <p className="text-gray-300 dark:text-gray-400 text-sm">
+              © 2024 Publicitas. Todos los derechos reservados.
             </p>
             <div className="flex space-x-6 mt-4 md:mt-0">
-              <a href="#" className="text-gray-300 hover:text-white text-sm transition-colors">Política de Privacidad</a>
-              <a href="#" className="text-gray-300 hover:text-white text-sm transition-colors">Términos de Servicio</a>
-              <a href="#" className="text-gray-300 hover:text-white text-sm transition-colors">Cookies</a>
+              <a href="#" className="text-gray-300 dark:text-gray-400 hover:text-white dark:hover:text-secondary text-sm transition-colors">Política de Privacidad</a>
+              <a href="#" className="text-gray-300 dark:text-gray-400 hover:text-white dark:hover:text-secondary text-sm transition-colors">Términos de Servicio</a>
+              <a href="#" className="text-gray-300 dark:text-gray-400 hover:text-white dark:hover:text-secondary text-sm transition-colors">Cookies</a>
             </div>
           </div>
         </div>
