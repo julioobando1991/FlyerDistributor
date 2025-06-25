@@ -5,13 +5,17 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import Home from "@/pages/home";
 import NotFound from "@/pages/not-found";
-import AdminPanel from "@/pages/home";
+import AdminLogin from '@/pages/admin-login';
+import AdminInquiries from '@/pages/admin-inquiries';
+import Dashboard from '@/pages/dashboard';
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
-      <Route path="/admin" component={AdminPanel} />
+      <Route path="/admin" component={AdminLogin} />
+      <Route path="/admin/inquiries" component={AdminInquiries} />
+      <Route path="/admin/dashboard" component={Dashboard} />
       <Route component={NotFound} />
     </Switch>
   );

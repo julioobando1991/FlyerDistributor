@@ -119,6 +119,77 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Endpoint de estadísticas para el dashboard
+  app.get("/api/admin/stats", requireAdminAuth, async (_req, res) => {
+    try {
+      const inquiries = await storage.getContactInquiries();
+      
+      // Estadísticas básicas
+      const total = inquiries.length;
+      
+      // Por tipo de negocio
+      const businessTypes = inquiries.reduce((acc, inquiry) => {
+        acc[inquiry.businessType] = (acc[inquiry.businessType] || 0) + 1;
+        return acc;
+      }, {} as Record<string, number>);
+      
+      // Por cantidad de folletos
+      const flyerQuantities = inquiries.reduce((acc, inquiry) => {
+        acc[inquiry.flyerQuantity] = (acc[inquiry.flyerQuantity] || 0) + 1;
+        return acc;
+      }, {} as Record<string, number>);
+      
+      // Últimos 7 días
+      const last7Days = inquiries.filter(inquiry => {
+        const inquiryDate = new Date(inquiry.createdAt);
+        const sevenDaysAgo = new Date();
+        sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+        return inquiryDate >= sevenDaysAgo;
+      }).length;
+      
+      // Últimos 30 días
+      const last30Days = inquiries.filter(inquiry => {
+        const inquiryDate = new Date(inquiry.createdAt);
+        const thirtyDaysAgo = new Date();
+        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+        return inquiryDate >= thirtyDaysAgo;
+      }).length;
+      
+      // Tendencia por día (últimos 7 días)
+      const dailyTrend = [];
+      for (let i = 6; i >= 0; i--) {
+        const date = new Date();
+        date.setDate(date.getDate() - i);
+        const dayStart = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        const dayEnd = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
+        
+        const count = inquiries.filter(inquiry => {
+          const inquiryDate = new Date(inquiry.createdAt);
+          return inquiryDate >= dayStart && inquiryDate < dayEnd;
+        }).length;
+        
+        dailyTrend.push({
+          date: date.toISOString().split('T')[0],
+          count
+        });
+      }
+      
+      res.json({
+        success: true,
+        stats: {
+          total,
+          last7Days,
+          last30Days,
+          businessTypes,
+          flyerQuantities,
+          dailyTrend
+        }
+      });
+    } catch (error) {
+      res.status(500).json({ success: false, message: "Error al obtener estadísticas" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
