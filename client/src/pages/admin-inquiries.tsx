@@ -18,30 +18,43 @@ export default function AdminInquiries() {
   const [inquiries, setInquiries] = useState<ContactInquiry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [filters, setFilters] = useState({
+    name: '',
+    email: '',
+    businessType: '',
+    flyerQuantity: '',
+    fromDate: '',
+    toDate: '',
+    orderBy: 'createdAt',
+    orderDir: 'desc',
+  });
 
   useEffect(() => {
     fetchInquiries();
-  }, []);
+    // eslint-disable-next-line
+  }, [filters]);
 
   const fetchInquiries = async () => {
     try {
+      setLoading(true);
       const token = localStorage.getItem('adminToken');
       if (!token) {
         setError('No autorizado');
         setLoading(false);
         return;
       }
-
-      const response = await fetch('/api/admin/inquiries', {
+      const params = new URLSearchParams();
+      Object.entries(filters).forEach(([key, value]) => {
+        if (value) params.append(key, value);
+      });
+      const response = await fetch(`/api/admin/inquiries?${params.toString()}`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
       });
-
       if (!response.ok) {
         throw new Error('Error al obtener consultas');
       }
-
       const data = await response.json();
       setInquiries(data.inquiries);
     } catch (err) {
@@ -49,6 +62,11 @@ export default function AdminInquiries() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleFilterChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    setFilters((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleLogout = () => {
@@ -132,6 +150,62 @@ export default function AdminInquiries() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Filtros avanzados */}
+        <div className="mb-6 bg-white p-4 rounded-lg shadow flex flex-wrap gap-4 items-end">
+          <div>
+            <label className="block text-xs font-semibold mb-1">Nombre</label>
+            <input type="text" name="name" value={filters.name} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36" placeholder="Buscar nombre" />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold mb-1">Email</label>
+            <input type="text" name="email" value={filters.email} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36" placeholder="Buscar email" />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold mb-1">Tipo de Negocio</label>
+            <select name="businessType" value={filters.businessType} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36">
+              <option value="">Todos</option>
+              <option value="restaurante">Restaurante/Gastronomía</option>
+              <option value="medico">Servicios Médicos</option>
+              <option value="educacion">Educación/Capacitación</option>
+              <option value="retail">Retail/Comercio</option>
+              <option value="profesional">Servicios Profesionales</option>
+              <option value="otro">Otro</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs font-semibold mb-1">Cantidad</label>
+            <select name="flyerQuantity" value={filters.flyerQuantity} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36">
+              <option value="">Todas</option>
+              <option value="500-1000">500 - 1,000</option>
+              <option value="1000-2500">1,000 - 2,500</option>
+              <option value="2500-5000">2,500 - 5,000</option>
+              <option value="5000+">Más de 5,000</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs font-semibold mb-1">Desde</label>
+            <input type="date" name="fromDate" value={filters.fromDate} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36" />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold mb-1">Hasta</label>
+            <input type="date" name="toDate" value={filters.toDate} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36" />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold mb-1">Ordenar por</label>
+            <select name="orderBy" value={filters.orderBy} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36">
+              <option value="createdAt">Fecha</option>
+              <option value="name">Nombre</option>
+              <option value="email">Email</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs font-semibold mb-1">Dirección</label>
+            <select name="orderDir" value={filters.orderDir} onChange={handleFilterChange} className="border rounded px-2 py-1 w-24">
+              <option value="desc">Desc</option>
+              <option value="asc">Asc</option>
+            </select>
+          </div>
+        </div>
         <Card>
           <CardHeader>
             <CardTitle>Lista de Consultas ({inquiries.length})</CardTitle>
