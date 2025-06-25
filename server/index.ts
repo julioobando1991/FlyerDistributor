@@ -4,7 +4,6 @@ import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import cors from "cors";
 import compression from "compression";
-import helmet from "helmet";
 
 const app = express();
 app.use(express.json());
@@ -17,7 +16,6 @@ app.use(cors({
   methods: ["GET", "POST"],
 }));
 app.use(compression());
-app.use(helmet());
 
 app.use((req, res, next) => {
   const start = Date.now();
@@ -45,10 +43,6 @@ app.use((req, res, next) => {
       log(logLine);
     }
   });
-
-  if (process.env.NODE_ENV !== 'development' && req.headers['x-forwarded-proto'] !== 'https') {
-    return res.redirect('https://' + req.headers.host + req.url);
-  }
 
   next();
 });
