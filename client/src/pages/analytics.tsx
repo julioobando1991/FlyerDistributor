@@ -54,9 +54,50 @@ export default function AnalyticsPage() {
   const [analytics, setAnalytics] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [lastInquiryId, setLastInquiryId] = useState<string | null>(null);
+  const [hasNewInquiry, setHasNewInquiry] = useState(false);
 
   useEffect(() => {
     fetchAnalytics();
+    // eslint-disable-next-line
+  }, []);
+
+  // Polling cada 30 segundos para nuevas consultas
+  useEffect(() => {
+    const interval = setInterval(async () => {
+      const token = localStorage.getItem('adminToken');
+      if (!token) return;
+      const response = await fetch('/api/admin/inquiries', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (!response.ok) return;
+      const data = await response.json();
+      if (data.inquiries && data.inquiries.length > 0) {
+        if (lastInquiryId && data.inquiries[0].id !== lastInquiryId) {
+          setHasNewInquiry(true);
+        }
+      }
+    }, 30000);
+    return () => clearInterval(interval);
+    // eslint-disable-next-line
+  }, [lastInquiryId]);
+
+  // Guardar el último id al cargar
+  useEffect(() => {
+    const fetchLatest = async () => {
+      const token = localStorage.getItem('adminToken');
+      if (!token) return;
+      const response = await fetch('/api/admin/inquiries', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (!response.ok) return;
+      const data = await response.json();
+      if (data.inquiries && data.inquiries.length > 0) {
+        setLastInquiryId(data.inquiries[0].id);
+        setHasNewInquiry(false);
+      }
+    };
+    fetchLatest();
   }, []);
 
   const fetchAnalytics = async () => {
@@ -138,6 +179,9 @@ export default function AnalyticsPage() {
                 <Button variant="outline" onClick={() => window.location.href = '/admin/inquiries'}>
                   Ver Consultas
                 </Button>
+                {hasNewInquiry && (
+                  <span className="inline-block bg-red-500 text-white text-xs rounded-full px-2 py-0.5 animate-bounce">¡Nueva!</span>
+                )}
                 <Button variant="outline" onClick={async () => {
                   const token = localStorage.getItem('adminToken');
                   if (!token) return alert('No autorizado');

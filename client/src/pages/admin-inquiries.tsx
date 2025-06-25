@@ -28,11 +28,45 @@ export default function AdminInquiries() {
     orderBy: 'createdAt',
     orderDir: 'desc',
   });
+  const [lastInquiryId, setLastInquiryId] = useState<string | null>(null);
+  const [hasNewInquiry, setHasNewInquiry] = useState(false);
 
   useEffect(() => {
     fetchInquiries();
     // eslint-disable-next-line
   }, [filters]);
+
+  // Polling cada 30 segundos
+  useEffect(() => {
+    const interval = setInterval(async () => {
+      const token = localStorage.getItem('adminToken');
+      if (!token) return;
+      const params = new URLSearchParams();
+      Object.entries(filters).forEach(([key, value]) => {
+        if (value) params.append(key, value);
+      });
+      const response = await fetch(`/api/admin/inquiries?${params.toString()}`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (!response.ok) return;
+      const data = await response.json();
+      if (data.inquiries && data.inquiries.length > 0) {
+        if (lastInquiryId && data.inquiries[0].id !== lastInquiryId) {
+          setHasNewInquiry(true);
+        }
+      }
+    }, 30000);
+    return () => clearInterval(interval);
+    // eslint-disable-next-line
+  }, [filters, lastInquiryId]);
+
+  // Guardar el último id al cargar
+  useEffect(() => {
+    if (inquiries.length > 0) {
+      setLastInquiryId(inquiries[0].id);
+      setHasNewInquiry(false);
+    }
+  }, [inquiries]);
 
   const fetchInquiries = async () => {
     try {
@@ -122,6 +156,9 @@ export default function AdminInquiries() {
               <Button variant="outline" onClick={() => window.location.href = '/admin/dashboard'}>
                 Dashboard
               </Button>
+              {hasNewInquiry && (
+                <span className="inline-block bg-red-500 text-white text-xs rounded-full px-2 py-0.5 animate-bounce">¡Nueva!</span>
+              )}
               <Button variant="outline" onClick={async () => {
                 const token = localStorage.getItem('adminToken');
                 if (!token) return alert('No autorizado');
