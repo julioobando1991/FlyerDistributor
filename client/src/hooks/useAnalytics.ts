@@ -72,10 +72,13 @@ export function useAnalytics() {
 
     // Tiempo en página y scroll depth al salir
     const handleUnload = () => {
+      const scrollHeight = document.body.scrollHeight || 1;
+      const scrollPercent = Math.min(100, Math.round((maxScroll.current / scrollHeight) * 100));
       sendAnalyticsEvent({
         type: "leave",
         details: {
           maxScroll: maxScroll.current,
+          scrollPercent,
         },
         page: lastPage.current,
         duration: Date.now() - startTime.current,

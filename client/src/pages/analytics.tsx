@@ -5,6 +5,9 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip,
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../components/ui/tooltip';
 import { MapContainer, TileLayer, useMap, CircleMarker, Tooltip as LeafletTooltip } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
+import MarkerClusterGroup from '@changey/react-leaflet-markercluster';
+import 'leaflet.markercluster/dist/MarkerCluster.css';
+import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
 
 const PAGE_LABELS: Record<string, string> = {
   '/': 'Inicio',
@@ -114,6 +117,9 @@ export default function AnalyticsPage() {
   const geoPoints = analytics?.geoPoints || [];
   const hasGeo = geoPoints.length > 0;
 
+  // Scroll: datos para gráficos
+  const scrolls = analytics?.scrolls || [];
+
   return (
     <TooltipProvider>
       <div className="min-h-screen bg-gray-50">
@@ -180,16 +186,18 @@ export default function AnalyticsPage() {
 
                   {/* Profundidad de scroll promedio */}
                   <div>
-                    <h3 className="font-semibold mb-2">Profundidad de Scroll Promedio <span className="text-xs text-gray-500">(píxeles)</span></h3>
+                    <h3 className="font-semibold mb-2">Profundidad de Scroll Promedio</h3>
                     <ResponsiveContainer width="100%" height={220}>
-                      <BarChart data={analytics.scrolls.map((s: any) => ({ ...s, page: PAGE_LABELS[s.page] || s.page }))}>
+                      <BarChart data={scrolls.map((s: any) => ({ ...s, page: PAGE_LABELS[s.page] || s.page }))}>
                         <CartesianGrid strokeDasharray="3 3" />
                         <XAxis dataKey="page" />
                         <YAxis allowDecimals={false} />
                         <RechartsTooltip />
-                        <Bar dataKey="avgScroll" fill="#FFBB28" />
+                        <Bar dataKey="avgScroll" fill="#FFBB28" name="Promedio (px)" />
+                        <Bar dataKey="avgScrollPercent" fill="#8884d8" name="Promedio (%)" />
                       </BarChart>
                     </ResponsiveContainer>
+                    <div className="text-xs text-gray-500 mt-2">* Amarillo: promedio en píxeles, Azul: promedio en porcentaje de scroll visto.</div>
                   </div>
 
                   {/* Heatmap de clicks por selector */}
@@ -239,18 +247,20 @@ export default function AnalyticsPage() {
                             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                           />
-                          {geoPoints.map((point: any, i: number) => (
-                            <CircleMarker
-                              key={i}
-                              center={[point.lat, point.lon]}
-                              radius={10}
-                              pathOptions={{ color: '#ff3b30', fillColor: '#ff9500', fillOpacity: 0.5 }}
-                            >
-                              <LeafletTooltip direction="top" offset={[0, -8]} opacity={1} permanent={false}>
-                                {point.city ? `${point.city}, ` : ''}{point.country || ''}
-                              </LeafletTooltip>
-                            </CircleMarker>
-                          ))}
+                          <MarkerClusterGroup>
+                            {geoPoints.map((point: any, i: number) => (
+                              <CircleMarker
+                                key={i}
+                                center={[point.lat, point.lon]}
+                                radius={10}
+                                pathOptions={{ color: '#ff3b30', fillColor: '#ff9500', fillOpacity: 0.5 }}
+                              >
+                                <LeafletTooltip direction="top" offset={[0, -8]} opacity={1} permanent={false}>
+                                  {point.city ? `${point.city}, ` : ''}{point.country || ''}
+                                </LeafletTooltip>
+                              </CircleMarker>
+                            ))}
+                          </MarkerClusterGroup>
                         </MapContainer>
                       ) : (
                         <div className="flex items-center justify-center h-full text-gray-400 text-sm">
@@ -259,7 +269,7 @@ export default function AnalyticsPage() {
                         </div>
                       )}
                     </div>
-                    <div className="text-xs text-gray-500 mt-2">* Solo se muestran visitas públicas (no admin) con geolocalización.</div>
+                    <div className="text-xs text-gray-500 mt-2">* Solo se muestran visitas públicas (no admin) con geolocalización. Los puntos cercanos se agrupan automáticamente.</div>
                   </div>
                 </div>
               )}

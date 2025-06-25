@@ -307,16 +307,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       });
 
-      // Profundidad de scroll promedio por página
-      const scrollsMap: Record<string, number[]> = {};
+      // Profundidad de scroll promedio por página (px y porcentaje)
+      const scrollsMap: Record<string, { px: number[]; percent: number[] }> = {};
       filteredEvents.filter(e => e.type === 'leave').forEach(e => {
         const maxScroll = Number(e.details?.maxScroll) || 0;
-        if (!scrollsMap[e.page]) scrollsMap[e.page] = [];
-        scrollsMap[e.page].push(maxScroll);
+        const scrollPercent = Number(e.details?.scrollPercent) || 0;
+        if (!scrollsMap[e.page]) scrollsMap[e.page] = { px: [], percent: [] };
+        scrollsMap[e.page].px.push(maxScroll);
+        scrollsMap[e.page].percent.push(scrollPercent);
       });
       const scrollsArr = Object.entries(scrollsMap).map(([page, arr]) => ({
         page,
-        avgScroll: arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : 0
+        avgScroll: arr.px.length ? Math.round(arr.px.reduce((a, b) => a + b, 0) / arr.px.length) : 0,
+        avgScrollPercent: arr.percent.length ? Math.round(arr.percent.reduce((a, b) => a + b, 0) / arr.percent.length) : 0
       }));
 
       // Tiempo promedio en página por página
