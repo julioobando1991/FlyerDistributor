@@ -1,7 +1,10 @@
 import React from "react";
 
 const WHATSAPP_NUMBER = "+593984098213";
-const WHATSAPP_LINK = `https://wa.me/${WHATSAPP_NUMBER.replace(/[^\d]/g, "")}`;
+const WHATSAPP_MESSAGE = encodeURIComponent(
+  "Hola 👋, quiero recibir información sobre la distribución de folletos. ¿Me pueden asesorar?"
+);
+const WHATSAPP_LINK = `https://wa.me/${WHATSAPP_NUMBER.replace(/[^\d]/g, "")}?text=${WHATSAPP_MESSAGE}`;
 
 export const WhatsappButton: React.FC = () => (
   <a
