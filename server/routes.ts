@@ -16,6 +16,11 @@ const RECAPTCHA_SECRET_KEY = process.env.RECAPTCHA_SECRET_KEY;
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
+// Limitar intentos de login por IP
+const loginAttempts: Record<string, { count: number; lastAttempt: number; blockedUntil?: number }> = {};
+const MAX_ATTEMPTS = 5;
+const BLOCK_TIME_MS = 15 * 60 * 1000; // 15 minutos
+
 // Función para verificar reCAPTCHA
 async function verifyRecaptcha(token: string): Promise<boolean> {
   if (!RECAPTCHA_SECRET_KEY) {
@@ -123,17 +128,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Endpoint de login de admin
   app.post("/api/admin/login", async (req, res) => {
     const { username, password } = req.body;
-    
-    console.log('Login attempt:', { username, providedPassword: password, expectedUsername: ADMIN_USERNAME, expectedPassword: ADMIN_PASSWORD });
-    
-    if (username !== ADMIN_USERNAME) {
+    const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress || '';
+    const now = Date.now();
+    if (!loginAttempts[ip]) loginAttempts[ip] = { count: 0, lastAttempt: now };
+    const attempt = loginAttempts[ip];
+    if (attempt.blockedUntil && now < attempt.blockedUntil) {
+      return res.status(429).json({ success: false, message: `Demasiados intentos fallidos. Intenta de nuevo en ${Math.ceil((attempt.blockedUntil - now) / 60000)} minutos.` });
+    }
+    if (username !== ADMIN_USERNAME || password !== ADMIN_PASSWORD) {
+      attempt.count++;
+      attempt.lastAttempt = now;
+      if (attempt.count >= MAX_ATTEMPTS) {
+        attempt.blockedUntil = now + BLOCK_TIME_MS;
+        return res.status(429).json({ success: false, message: `Demasiados intentos fallidos. Intenta de nuevo en 15 minutos.` });
+      }
       return res.status(401).json({ success: false, message: "Usuario o contraseña incorrectos" });
     }
-    
-    if (password !== ADMIN_PASSWORD) {
-      return res.status(401).json({ success: false, message: "Usuario o contraseña incorrectos" });
-    }
-    
+    // Login exitoso: resetear contador
+    attempt.count = 0;
+    attempt.blockedUntil = undefined;
     const token = jwt.sign({ username }, JWT_SECRET, { expiresIn: "2h" });
     res.json({ success: true, token });
   });
