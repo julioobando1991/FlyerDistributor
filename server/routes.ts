@@ -1,11 +1,12 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertContactInquirySchema } from "@shared/schema";
+import { insertContactInquirySchema, analyticsEvent } from "@shared/schema";
 import { z } from "zod";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import { Resend } from 'resend';
+import { db } from "../server/db";
 
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "admin";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "admin123";
@@ -227,6 +228,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       res.status(500).json({ success: false, message: "Error al obtener estadísticas" });
+    }
+  });
+
+  // Endpoint para registrar eventos de analítica
+  app.post("/api/analytics", async (req, res) => {
+    try {
+      const { type, details, page, duration } = req.body;
+      const ip = req.headers["x-forwarded-for"] || req.socket.remoteAddress || null;
+      const userAgent = req.headers["user-agent"] || null;
+      await db.insert(analyticsEvent).values({
+        type,
+        details,
+        page,
+        ip: Array.isArray(ip) ? ip[0] : ip,
+        userAgent,
+        duration: duration ?? null,
+      });
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error registrando evento de analítica:", error);
+      res.status(500).json({ success: false, message: "Error registrando evento de analítica" });
     }
   });
 

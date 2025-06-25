@@ -8,8 +8,10 @@ import NotFound from "@/pages/not-found";
 import AdminLogin from '@/pages/admin-login';
 import AdminInquiries from '@/pages/admin-inquiries';
 import Dashboard from '@/pages/dashboard';
+import { useAnalytics } from "./hooks/useAnalytics";
 
 function App() {
+  useAnalytics();
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>

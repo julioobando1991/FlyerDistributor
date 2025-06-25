@@ -1,4 +1,4 @@
-import { pgTable, text, serial, timestamp, boolean } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, timestamp, boolean, jsonb, integer } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -20,6 +20,17 @@ export const contactInquiries = pgTable("contact_inquiries", {
   message: text("message"),
   createdAt: timestamp("created_at").defaultNow(),
   contacted: boolean("contacted").default(false),
+});
+
+export const analyticsEvent = pgTable('analytics_event', {
+  id: serial('id').primaryKey(),
+  type: text('type').notNull(), // click, scroll, pageview, etc
+  details: jsonb('details').notNull(), // detalles del evento (selector, posición, etc)
+  page: text('page').notNull(), // ruta de la página
+  ip: text('ip'), // IP del visitante
+  userAgent: text('user_agent'), // user-agent del navegador
+  timestamp: timestamp('timestamp', { withTimezone: true }).defaultNow().notNull(),
+  duration: integer('duration'), // duración en ms (opcional, para tiempo en página)
 });
 
 export const insertUserSchema = createInsertSchema(users).pick({
