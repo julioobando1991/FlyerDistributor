@@ -1,5 +1,13 @@
 import { useEffect, useRef } from "react";
 
+function getDeviceType() {
+  const ua = navigator.userAgent;
+  if (/Mobi|Android|iPhone|iPad|iPod|Opera Mini|IEMobile|WPDesktop/i.test(ua)) {
+    return 'mobile';
+  }
+  return 'desktop';
+}
+
 function sendAnalyticsEvent(event: any) {
   fetch("/api/analytics", {
     method: "POST",
@@ -34,6 +42,7 @@ export function useAnalytics() {
           selector,
           x: e.clientX,
           y: e.clientY,
+          device: getDeviceType(),
         },
         page: window.location.pathname,
       });
@@ -53,7 +62,7 @@ export function useAnalytics() {
     const sendPageview = () => {
       sendAnalyticsEvent({
         type: "pageview",
-        details: {},
+        details: { device: getDeviceType() },
         page: window.location.pathname,
       });
       lastPage.current = window.location.pathname;
@@ -79,6 +88,7 @@ export function useAnalytics() {
         details: {
           maxScroll: maxScroll.current,
           scrollPercent,
+          device: getDeviceType(),
         },
         page: lastPage.current,
         duration: Date.now() - startTime.current,

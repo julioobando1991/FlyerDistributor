@@ -28,13 +28,14 @@ export default function AdminInquiries() {
     orderBy: 'createdAt',
     orderDir: 'desc',
   });
+  const [appliedFilters, setAppliedFilters] = useState(filters);
   const [lastInquiryId, setLastInquiryId] = useState<string | null>(null);
   const [hasNewInquiry, setHasNewInquiry] = useState(false);
 
   useEffect(() => {
     fetchInquiries();
     // eslint-disable-next-line
-  }, [filters]);
+  }, [appliedFilters]);
 
   // Polling cada 30 segundos
   useEffect(() => {
@@ -78,7 +79,7 @@ export default function AdminInquiries() {
         return;
       }
       const params = new URLSearchParams();
-      Object.entries(filters).forEach(([key, value]) => {
+      Object.entries(appliedFilters).forEach(([key, value]) => {
         if (value) params.append(key, value);
       });
       const response = await fetch(`/api/admin/inquiries?${params.toString()}`, {
@@ -101,6 +102,26 @@ export default function AdminInquiries() {
   const handleFilterChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setFilters((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSearch = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    setAppliedFilters(filters);
+  };
+
+  const handleClear = () => {
+    const cleared = {
+      name: '',
+      email: '',
+      businessType: '',
+      flyerQuantity: '',
+      fromDate: '',
+      toDate: '',
+      orderBy: 'createdAt',
+      orderDir: 'desc',
+    };
+    setFilters(cleared);
+    setAppliedFilters(cleared);
   };
 
   const handleLogout = () => {
@@ -187,8 +208,8 @@ export default function AdminInquiries() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Filtros avanzados */}
-        <div className="mb-6 bg-white p-4 rounded-lg shadow flex flex-wrap gap-4 items-end">
+        {/* Filtros avanzados manuales */}
+        <form onSubmit={handleSearch} className="mb-6 bg-white p-4 rounded-lg shadow flex flex-wrap gap-4 items-end">
           <div>
             <label className="block text-xs font-semibold mb-1">Nombre</label>
             <input type="text" name="name" value={filters.name} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36" placeholder="Buscar nombre" />
@@ -242,7 +263,11 @@ export default function AdminInquiries() {
               <option value="asc">Asc</option>
             </select>
           </div>
-        </div>
+          <div className="flex gap-2">
+            <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded font-semibold hover:bg-blue-700 transition">Buscar</button>
+            <button type="button" onClick={handleClear} className="bg-gray-200 text-gray-700 px-4 py-2 rounded font-semibold hover:bg-gray-300 transition">Limpiar</button>
+          </div>
+        </form>
         <Card>
           <CardHeader>
             <CardTitle>Lista de Consultas ({inquiries.length})</CardTitle>

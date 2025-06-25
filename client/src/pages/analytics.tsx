@@ -161,6 +161,23 @@ export default function AnalyticsPage() {
   // Scroll: datos para gráficos
   const scrolls = analytics?.scrolls || [];
 
+  // Dispositivo: visitas por tipo
+  const deviceCounts = { mobile: 0, desktop: 0 };
+  if (analytics && analytics.pageviews) {
+    analytics.pageviews.forEach((pv: any) => {
+      // Buscar eventos pageview con details.device
+      if (pv.device === 'mobile') deviceCounts.mobile += pv.count || 1;
+      else if (pv.device === 'desktop') deviceCounts.desktop += pv.count || 1;
+    });
+  }
+  // Alternativamente, si los pageviews no tienen device, agrupar por details.device de los eventos
+  if (analytics && analytics.rawEvents) {
+    analytics.rawEvents.filter((e: any) => e.type === 'pageview').forEach((e: any) => {
+      if (e.details?.device === 'mobile') deviceCounts.mobile++;
+      else if (e.details?.device === 'desktop') deviceCounts.desktop++;
+    });
+  }
+
   return (
     <TooltipProvider>
       <div className="min-h-screen bg-gray-50">
@@ -334,6 +351,33 @@ export default function AnalyticsPage() {
                     </div>
                     <div className="text-xs text-gray-500 mt-2">* Solo se muestran visitas públicas (no admin) con geolocalización. Los puntos cercanos se agrupan automáticamente.</div>
                   </div>
+
+                  {/* Tabla de visitas por dispositivo */}
+                  <Card className="mb-8">
+                    <CardHeader>
+                      <CardTitle>Visitas por Dispositivo</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <table className="w-full text-sm">
+                        <thead>
+                          <tr>
+                            <th className="text-left py-2">Dispositivo</th>
+                            <th className="text-left py-2">Visitas</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td className="py-2">Móvil</td>
+                            <td className="py-2">{deviceCounts.mobile}</td>
+                          </tr>
+                          <tr>
+                            <td className="py-2">Escritorio</td>
+                            <td className="py-2">{deviceCounts.desktop}</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </CardContent>
+                  </Card>
                 </div>
               )}
             </CardContent>
