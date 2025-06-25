@@ -2,10 +2,20 @@ import 'dotenv/config';
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+import cors from "cors";
+import compression from "compression";
 
 const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
+app.use(cors({
+  origin: [
+    "https://flyerdistribucion-production.up.railway.app",
+    // Agrega aquí tu dominio personalizado si lo tienes
+  ],
+  methods: ["GET", "POST"],
+}));
+app.use(compression());
 
 app.use((req, res, next) => {
   const start = Date.now();

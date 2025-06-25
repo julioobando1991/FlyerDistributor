@@ -3,6 +3,39 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertContactInquirySchema } from "@shared/schema";
 import { z } from "zod";
+import jwt from "jsonwebtoken";
+import bcrypt from "bcryptjs";
+import { Resend } from 'resend';
+
+const ADMIN_USER = process.env.ADMIN_USER || "admin";
+const ADMIN_PASS_HASH = process.env.ADMIN_PASS_HASH || "$2a$10$XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"; // Cambia por el hash real
+const JWT_SECRET = process.env.JWT_SECRET || "supersecret";
+
+const resend = new Resend(process.env.RESEND_API_KEY);
+
+// Función para enviar email de notificación
+async function sendNotificationEmail(inquiry: any) {
+  try {
+    await resend.emails.send({
+      from: process.env.RESEND_FROM || 'noreply@resend.dev',
+      to: process.env.RESEND_TO || 'admin@example.com',
+      subject: 'Nueva consulta de FlyerDistribución',
+      html: `
+        <h2>Nueva consulta recibida</h2>
+        <p><strong>Nombre:</strong> ${inquiry.name}</p>
+        <p><strong>Email:</strong> ${inquiry.email}</p>
+        <p><strong>Teléfono:</strong> ${inquiry.phone}</p>
+        <p><strong>Empresa:</strong> ${inquiry.company || 'No especificada'}</p>
+        <p><strong>Tipo de negocio:</strong> ${inquiry.businessType}</p>
+        <p><strong>Cantidad de folletos:</strong> ${inquiry.flyerQuantity}</p>
+        <p><strong>Mensaje:</strong> ${inquiry.message || 'Sin mensaje adicional'}</p>
+        <p><strong>Fecha:</strong> ${new Date(inquiry.createdAt).toLocaleString()}</p>
+      `
+    });
+  } catch (error) {
+    console.error('Error enviando email:', error);
+  }
+}
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Contact form submission
@@ -10,6 +43,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const validatedData = insertContactInquirySchema.parse(req.body);
       const inquiry = await storage.createContactInquiry(validatedData);
+      
+      // Enviar email de notificación
+      await sendNotificationEmail(inquiry);
       
       res.json({ 
         success: true, 
@@ -43,6 +79,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
         success: false, 
         message: "Error al obtener consultas" 
       });
+    }
+  });
+
+  // Endpoint de login de admin
+  app.post("/api/admin/login", async (req, res) => {
+    const { username, password } = req.body;
+    if (username !== ADMIN_USER) {
+      return res.status(401).json({ success: false, message: "Usuario o contraseña incorrectos" });
+    }
+    const valid = await bcrypt.compare(password, ADMIN_PASS_HASH);
+    if (!valid) {
+      return res.status(401).json({ success: false, message: "Usuario o contraseña incorrectos" });
+    }
+    const token = jwt.sign({ username }, JWT_SECRET, { expiresIn: "2h" });
+    res.json({ success: true, token });
+  });
+
+  // Middleware para proteger rutas admin
+  function requireAdminAuth(req, res, next) {
+    const auth = req.headers.authorization;
+    if (!auth) return res.status(401).json({ success: false, message: "No autorizado" });
+    const token = auth.split(" ")[1];
+    try {
+      jwt.verify(token, JWT_SECRET);
+      next();
+    } catch {
+      res.status(401).json({ success: false, message: "Token inválido" });
+    }
+  }
+
+  // Endpoint protegido para ver consultas
+  app.get("/api/admin/inquiries", requireAdminAuth, async (_req, res) => {
+    try {
+      const inquiries = await storage.getContactInquiries();
+      res.json({ success: true, inquiries });
+    } catch (error) {
+      res.status(500).json({ success: false, message: "Error al obtener consultas" });
     }
   });
 
