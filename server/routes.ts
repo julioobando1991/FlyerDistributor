@@ -7,8 +7,8 @@ import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import { Resend } from 'resend';
 
-const ADMIN_USER = process.env.ADMIN_USER || "admin";
-const ADMIN_PASS_HASH = process.env.ADMIN_PASS_HASH || "$2a$10$XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"; // Cambia por el hash real
+const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "admin";
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "admin123";
 const JWT_SECRET = process.env.JWT_SECRET || "supersecret";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
@@ -85,13 +85,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Endpoint de login de admin
   app.post("/api/admin/login", async (req, res) => {
     const { username, password } = req.body;
-    if (username !== ADMIN_USER) {
+    
+    console.log('Login attempt:', { username, providedPassword: password, expectedUsername: ADMIN_USERNAME, expectedPassword: ADMIN_PASSWORD });
+    
+    if (username !== ADMIN_USERNAME) {
       return res.status(401).json({ success: false, message: "Usuario o contraseña incorrectos" });
     }
-    const valid = await bcrypt.compare(password, ADMIN_PASS_HASH);
-    if (!valid) {
+    
+    if (password !== ADMIN_PASSWORD) {
       return res.status(401).json({ success: false, message: "Usuario o contraseña incorrectos" });
     }
+    
     const token = jwt.sign({ username }, JWT_SECRET, { expiresIn: "2h" });
     res.json({ success: true, token });
   });
