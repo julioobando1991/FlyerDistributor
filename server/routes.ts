@@ -98,11 +98,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
   }
 
   // Endpoint protegido para ver consultas
-  app.get("/api/admin/inquiries", requireAdminAuth, async (_req, res) => {
+  app.get("/api/admin/inquiries", requireAdminAuth, async (req, res) => {
     try {
-      const inquiries = await storage.getContactInquiries();
+      // Extraer parámetros de filtro de la query string
+      const filters = {
+        name: req.query.name as string || undefined,
+        email: req.query.email as string || undefined,
+        businessType: req.query.businessType as string || undefined,
+        flyerQuantity: req.query.flyerQuantity as string || undefined,
+        fromDate: req.query.fromDate as string || undefined,
+        toDate: req.query.toDate as string || undefined,
+        orderBy: req.query.orderBy as string || 'createdAt',
+        orderDir: (req.query.orderDir as 'asc' | 'desc') || 'desc',
+      };
+
+      const inquiries = await storage.getContactInquiries(filters);
       res.json({ success: true, inquiries });
     } catch (error) {
+      console.error("Error obteniendo consultas:", error);
       res.status(500).json({ success: false, message: "Error al obtener consultas" });
     }
   });

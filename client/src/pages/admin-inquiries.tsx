@@ -17,6 +17,7 @@ interface ContactInquiry {
 export default function AdminInquiries() {
   const [inquiries, setInquiries] = useState<ContactInquiry[]>([]);
   const [loading, setLoading] = useState(true);
+  const [searching, setSearching] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [filters, setFilters] = useState({
     name: '',
@@ -31,6 +32,7 @@ export default function AdminInquiries() {
   const [appliedFilters, setAppliedFilters] = useState(filters);
   const [lastInquiryId, setLastInquiryId] = useState<string | null>(null);
   const [hasNewInquiry, setHasNewInquiry] = useState(false);
+  const [hasSearched, setHasSearched] = useState(false);
 
   useEffect(() => {
     fetchInquiries();
@@ -71,11 +73,12 @@ export default function AdminInquiries() {
 
   const fetchInquiries = async () => {
     try {
-      setLoading(true);
+      setSearching(true);
+      setError(null);
       const token = localStorage.getItem('adminToken');
       if (!token) {
         setError('No autorizado');
-        setLoading(false);
+        setSearching(false);
         return;
       }
       const params = new URLSearchParams();
@@ -92,9 +95,11 @@ export default function AdminInquiries() {
       }
       const data = await response.json();
       setInquiries(data.inquiries);
+      setHasSearched(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error desconocido');
     } finally {
+      setSearching(false);
       setLoading(false);
     }
   };
@@ -107,6 +112,7 @@ export default function AdminInquiries() {
   const handleSearch = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     setAppliedFilters(filters);
+    setHasSearched(false);
   };
 
   const handleClear = () => {
@@ -122,6 +128,7 @@ export default function AdminInquiries() {
     };
     setFilters(cleared);
     setAppliedFilters(cleared);
+    setHasSearched(false);
   };
 
   const handleLogout = () => {
@@ -137,6 +144,21 @@ export default function AdminInquiries() {
       hour: '2-digit',
       minute: '2-digit'
     });
+  };
+
+  const hasActiveFilters = () => {
+    return filters.name || filters.email || filters.businessType || filters.flyerQuantity || filters.fromDate || filters.toDate;
+  };
+
+  const getActiveFiltersCount = () => {
+    let count = 0;
+    if (filters.name) count++;
+    if (filters.email) count++;
+    if (filters.businessType) count++;
+    if (filters.flyerQuantity) count++;
+    if (filters.fromDate) count++;
+    if (filters.toDate) count++;
+    return count;
   };
 
   if (loading) {
@@ -270,12 +292,41 @@ export default function AdminInquiries() {
         </form>
         <Card>
           <CardHeader>
-            <CardTitle>Lista de Consultas ({inquiries.length})</CardTitle>
+            <div className="flex items-center justify-between">
+              <CardTitle>
+                Lista de Consultas ({inquiries.length})
+                {hasActiveFilters() && (
+                  <span className="ml-2 text-sm font-normal text-blue-600">
+                    • Filtros activos: {getActiveFiltersCount()}
+                  </span>
+                )}
+              </CardTitle>
+              {hasActiveFilters() && (
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={handleClear}
+                  className="text-xs"
+                >
+                  Limpiar filtros
+                </Button>
+              )}
+            </div>
           </CardHeader>
           <CardContent>
-            {inquiries.length === 0 ? (
+            {searching ? (
               <div className="text-center py-8">
-                <p className="text-gray-500">No se encontraron resultados para la búsqueda.</p>
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
+                <p className="text-gray-600">Buscando consultas...</p>
+              </div>
+            ) : inquiries.length === 0 && hasSearched ? (
+              <div className="text-center py-8">
+                <p className="text-gray-500 mb-2">No se encontraron consultas con los filtros aplicados.</p>
+                <p className="text-sm text-gray-400">Intenta ajustar los criterios de búsqueda.</p>
+              </div>
+            ) : inquiries.length === 0 && !hasSearched ? (
+              <div className="text-center py-8">
+                <p className="text-gray-500">No hay consultas registradas.</p>
               </div>
             ) : (
               <div className="overflow-x-auto">
