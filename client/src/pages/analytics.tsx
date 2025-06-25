@@ -1,0 +1,209 @@
+import React, { useState, useEffect } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
+import { Button } from '../components/ui/button';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+
+const PAGE_LABELS: Record<string, string> = {
+  '/': 'Inicio',
+  '/admin': 'Login Admin',
+  '/admin/dashboard': 'Dashboard',
+  '/admin/inquiries': 'Consultas',
+  '/admin/analytics': 'Analítica',
+};
+
+function simplifySelector(selector: string) {
+  if (!selector) return '';
+  // Solo el primer tag y hasta 2 clases
+  const match = selector.match(/^(\w+)(#[\w-]+)?((\.[\w-]+){0,2})?/);
+  return match ? match[0] : selector.split('>')[0];
+}
+
+function getElementType(selector: string) {
+  if (!selector) return '';
+  const tag = selector.split(/[#. >]/)[0];
+  switch (tag) {
+    case 'button': return 'Botón';
+    case 'a': return 'Enlace';
+    case 'input': return 'Input';
+    case 'svg': return 'Icono';
+    case 'div': return 'Div';
+    case 'form': return 'Formulario';
+    case 'ul': return 'Lista';
+    case 'li': return 'Item Lista';
+    case 'h1': case 'h2': case 'h3': return 'Título';
+    default: return tag.charAt(0).toUpperCase() + tag.slice(1);
+  }
+}
+
+export default function AnalyticsPage() {
+  const [analytics, setAnalytics] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetchAnalytics();
+  }, []);
+
+  const fetchAnalytics = async () => {
+    try {
+      const token = localStorage.getItem('adminToken');
+      if (!token) {
+        setError('No autorizado');
+        setLoading(false);
+        return;
+      }
+      const response = await fetch('/api/admin/analytics', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (!response.ok) throw new Error('Error al obtener analítica');
+      const data = await response.json();
+      setAnalytics(data.data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Error desconocido');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('adminToken');
+    window.location.href = '/admin';
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Cargando analítica...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="text-2xl font-bold text-red-600 mb-4">Error</h2>
+          <p className="text-gray-600 mb-4">{error}</p>
+          <Button onClick={() => window.location.href = '/admin'}>
+            Volver al login
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <div className="bg-white shadow-sm border-b">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center py-6">
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900">Analítica y Mapa de Calor</h1>
+              <p className="text-gray-600">Estadísticas de interacción y visitas</p>
+            </div>
+            <div className="flex items-center space-x-4">
+              <Button variant="outline" onClick={() => window.location.href = '/admin/dashboard'}>
+                Dashboard
+              </Button>
+              <Button variant="outline" onClick={() => window.location.href = '/admin/inquiries'}>
+                Ver Consultas
+              </Button>
+              <Button variant="destructive" onClick={handleLogout}>
+                Cerrar Sesión
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <Card>
+          <CardHeader>
+            <CardTitle>Analítica de Visitas y Comportamiento</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {!analytics ? (
+              <div className="text-center text-gray-400">Cargando analítica...</div>
+            ) : (
+              <div className="space-y-8">
+                {/* Visitas por página */}
+                <div>
+                  <h3 className="font-semibold mb-2">Visitas por Página</h3>
+                  <ResponsiveContainer width="100%" height={220}>
+                    <BarChart data={analytics.pageviews.map((p: any) => ({ ...p, page: PAGE_LABELS[p.page] || p.page }))}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="page" />
+                      <YAxis allowDecimals={false} />
+                      <Tooltip />
+                      <Bar dataKey="count" fill="#8884d8" />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+
+                {/* Tiempo promedio en página */}
+                <div>
+                  <h3 className="font-semibold mb-2">Tiempo Promedio en Página (segundos)</h3>
+                  <ResponsiveContainer width="100%" height={220}>
+                    <BarChart data={analytics.times.map((t: any) => ({ ...t, page: PAGE_LABELS[t.page] || t.page, avgDuration: t.avgDuration / 1000 }))}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="page" />
+                      <YAxis allowDecimals={false} />
+                      <Tooltip />
+                      <Bar dataKey="avgDuration" fill="#00C49F" />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+
+                {/* Profundidad de scroll promedio */}
+                <div>
+                  <h3 className="font-semibold mb-2">Profundidad de Scroll Promedio (px)</h3>
+                  <ResponsiveContainer width="100%" height={220}>
+                    <BarChart data={analytics.scrolls.map((s: any) => ({ ...s, page: PAGE_LABELS[s.page] || s.page }))}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="page" />
+                      <YAxis allowDecimals={false} />
+                      <Tooltip />
+                      <Bar dataKey="avgScroll" fill="#FFBB28" />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+
+                {/* Heatmap de clicks por selector */}
+                <div>
+                  <h3 className="font-semibold mb-2">Mapa de Calor de Clicks (por elemento y página)</h3>
+                  <div className="overflow-x-auto">
+                    <table className="min-w-full border text-xs">
+                      <thead>
+                        <tr className="bg-gray-100">
+                          <th className="border px-2 py-1">Página</th>
+                          <th className="border px-2 py-1">Elemento</th>
+                          <th className="border px-2 py-1">Tipo</th>
+                          <th className="border px-2 py-1">Clicks</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {analytics.clicks.map((row: any, i: number) => (
+                          <tr key={i} className={row.count > 10 ? 'bg-red-100' : row.count > 5 ? 'bg-orange-100' : ''}>
+                            <td className="border px-2 py-1">{PAGE_LABELS[row.page] || row.page}</td>
+                            <td className="border px-2 py-1 font-mono truncate max-w-xs" title={row.selector}>{simplifySelector(row.selector)}</td>
+                            <td className="border px-2 py-1">{getElementType(row.selector)}</td>
+                            <td className="border px-2 py-1 text-center font-bold">{row.count}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div className="text-xs text-gray-500 mt-2">* Color más intenso = más clicks. Pasa el mouse para ver el selector completo.</div>
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+} 
