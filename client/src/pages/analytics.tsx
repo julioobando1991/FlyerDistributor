@@ -163,14 +163,6 @@ export default function AnalyticsPage() {
 
   // Dispositivo: visitas por tipo
   const deviceCounts = { mobile: 0, desktop: 0 };
-  if (analytics && analytics.pageviews) {
-    analytics.pageviews.forEach((pv: any) => {
-      // Buscar eventos pageview con details.device
-      if (pv.device === 'mobile') deviceCounts.mobile += pv.count || 1;
-      else if (pv.device === 'desktop') deviceCounts.desktop += pv.count || 1;
-    });
-  }
-  // Alternativamente, si los pageviews no tienen device, agrupar por details.device de los eventos
   if (analytics && analytics.rawEvents) {
     analytics.rawEvents.filter((e: any) => e.type === 'pageview').forEach((e: any) => {
       if (e.details?.device === 'mobile') deviceCounts.mobile++;
@@ -319,35 +311,28 @@ export default function AnalyticsPage() {
 
                   {/* Mapa de calor geográfico */}
                   <div>
-                    <h3 className="font-semibold mb-2">Mapa de Calor Geográfico de Visitas</h3>
-                    <div className="w-full h-[400px] rounded-lg overflow-hidden border">
-                      {hasGeo ? (
-                        <MapContainer center={[40.4168, -3.7038]} zoom={3} style={{ height: '100%', width: '100%' }} scrollWheelZoom={true}>
-                          <TileLayer
-                            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                          />
-                          <MarkerClusterGroup>
-                            {geoPoints.map((point: any, i: number) => (
-                              <CircleMarker
-                                key={i}
-                                center={[point.lat, point.lon]}
-                                radius={10}
-                                pathOptions={{ color: '#ff3b30', fillColor: '#ff9500', fillOpacity: 0.5 }}
-                              >
-                                <LeafletTooltip direction="top" offset={[0, -8]} opacity={1} permanent={false}>
-                                  {point.city ? `${point.city}, ` : ''}{point.country || ''}
-                                </LeafletTooltip>
-                              </CircleMarker>
-                            ))}
-                          </MarkerClusterGroup>
-                        </MapContainer>
-                      ) : (
-                        <div className="flex items-center justify-center h-full text-gray-400 text-sm">
-                          No hay datos de visitas públicas con geolocalización aún.<br />
-                          Navega la web desde diferentes ubicaciones para ver el mapa.
-                        </div>
-                      )}
+                    <h3 className="font-semibold mb-2">Mapa de Calor Geográfico</h3>
+                    <div className="w-full h-[400px] rounded-2xl overflow-hidden shadow">
+                      <MapContainer center={[-1.8312, -78.1834]} zoom={6} style={{ height: '100%', width: '100%' }} scrollWheelZoom={true}>
+                        <TileLayer
+                          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                          attribution="&copy; <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors"
+                        />
+                        <MarkerClusterGroup>
+                          {geoPoints.map((point: any, idx: number) => (
+                            <CircleMarker
+                              key={idx}
+                              center={[point.lat, point.lon]}
+                              radius={12}
+                              pathOptions={{ color: '#25D366', fillColor: '#25D366', fillOpacity: 0.5 }}
+                            >
+                              <LeafletTooltip direction="top" offset={[0, -10]} opacity={1} permanent>
+                                <span>{point.city}, {point.country}</span>
+                              </LeafletTooltip>
+                            </CircleMarker>
+                          ))}
+                        </MarkerClusterGroup>
+                      </MapContainer>
                     </div>
                     <div className="text-xs text-gray-500 mt-2">* Solo se muestran visitas públicas (no admin) con geolocalización. Los puntos cercanos se agrupan automáticamente.</div>
                   </div>

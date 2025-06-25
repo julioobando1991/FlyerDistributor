@@ -62,10 +62,11 @@ export default function HeroSection() {
             </div>
           </div>
           <div className="lg:pl-8">
-            <img 
-              src="https://images.unsplash.com/photo-1560472354-b33ff0c44a43?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600" 
-              alt="Folletos profesionales en mostrador de negocio" 
-              className="rounded-2xl shadow-2xl w-full h-auto" 
+            <img
+              src="https://images.unsplash.com/photo-1560472354-b33ff0c44a43?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600"
+              alt="Folletos profesionales en mostrador de negocio"
+              className="rounded-2xl shadow-2xl w-full h-auto"
+              onError={e => (e.currentTarget.src = 'https://via.placeholder.com/800x600?text=Imagen+no+disponible')}
             />
           </div>
         </div>

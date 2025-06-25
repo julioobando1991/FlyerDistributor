@@ -144,7 +144,7 @@ export default function AdminInquiries() {
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Cargando consultas...</p>
+          <p className="mt-4 text-gray-600">Buscando...</p>
         </div>
       </div>
     );
@@ -275,7 +275,7 @@ export default function AdminInquiries() {
           <CardContent>
             {inquiries.length === 0 ? (
               <div className="text-center py-8">
-                <p className="text-gray-500">No hay consultas registradas</p>
+                <p className="text-gray-500">No se encontraron resultados para la búsqueda.</p>
               </div>
             ) : (
               <div className="overflow-x-auto">

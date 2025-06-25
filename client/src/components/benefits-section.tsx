@@ -54,10 +54,11 @@ export default function BenefitsSection() {
           </div>
           
           <div>
-            <img 
-              src="https://images.unsplash.com/photo-1556155092-490a1ba16284?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600" 
-              alt="Mostrador de negocio con folletos profesionales" 
-              className="rounded-2xl shadow-xl w-full h-auto" 
+            <img
+              src="https://images.unsplash.com/photo-1556155092-490a1ba16284?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=600"
+              alt="Mostrador de negocio con folletos profesionales"
+              className="rounded-2xl shadow-xl w-full h-auto"
+              onError={e => (e.currentTarget.src = 'https://via.placeholder.com/800x600?text=Imagen+no+disponible')}
             />
           </div>
         </div>
