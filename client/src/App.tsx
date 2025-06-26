@@ -11,9 +11,47 @@ import Dashboard from '@/pages/dashboard';
 import AnalyticsPage from '@/pages/analytics';
 import { useAnalytics } from "./hooks/useAnalytics";
 import WhatsappButton from "@/components/whatsapp-button";
+import { useEffect, useState } from "react";
+
+declare global {
+  interface Window {
+    gtagScriptLoaded?: boolean;
+    dataLayer?: any[];
+    gtag?: (...args: any[]) => void;
+  }
+}
 
 function App() {
-  useAnalytics();
+  const [cookiesAccepted, setCookiesAccepted] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const consent = localStorage.getItem("cookieConsent");
+      setCookiesAccepted(consent === "accepted" || consent === "personalizado");
+    }
+  }, []);
+
+  // Google Analytics: solo cargar si hay consentimiento
+  useEffect(() => {
+    if (cookiesAccepted) {
+      if (!window.gtagScriptLoaded) {
+        const script = document.createElement("script");
+        script.src = "https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX";
+        script.async = true;
+        document.head.appendChild(script);
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function gtag(){window.dataLayer!.push(arguments);};
+        window.gtag('js', new Date());
+        window.gtag('config', 'G-XXXXXXXXXX');
+        window.gtagScriptLoaded = true;
+      }
+    }
+  }, [cookiesAccepted]);
+
+  if (cookiesAccepted) {
+    useAnalytics();
+  }
+
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>

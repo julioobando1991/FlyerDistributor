@@ -158,7 +158,7 @@ export default function ContactSection() {
                         <FormItem>
                           <FormLabel>Teléfono *</FormLabel>
                           <FormControl>
-                            <Input type="tel" placeholder="+593 98 409 8213" {...field} />
+                            <Input type="tel" placeholder="+593 000000000" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -271,7 +271,7 @@ export default function ContactSection() {
                     </div>
                     <div>
                       <p className="font-semibold text-card-foreground">Teléfono</p>
-                      <p className="text-card-foreground">+593 000000000</p>
+                      <p className="text-card-foreground">+593984098213</p>
                     </div>
                   </div>
                   <div className="flex items-center space-x-4">
