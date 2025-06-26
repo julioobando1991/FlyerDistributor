@@ -81,7 +81,7 @@ export default function AdminLogin() {
     <div className="min-h-screen bg-blue-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8">
         <div>
-          <h2 className="mt-6 text-center text-3xl font-extrabold text-blue-900">
+          <h2 className="mt-6 text-center text-3xl font-extrabold text-black">
             Panel de Administración
           </h2>
           <p className="mt-2 text-center text-sm text-green-700">
@@ -90,7 +90,7 @@ export default function AdminLogin() {
         </div>
         <Card className="bg-white">
           <CardHeader>
-            <CardTitle className="text-center text-blue-800">Iniciar Sesión</CardTitle>
+            <CardTitle className="text-center text-black">Iniciar Sesión</CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-6">

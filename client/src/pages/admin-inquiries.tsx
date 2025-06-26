@@ -166,7 +166,7 @@ export default function AdminInquiries() {
       <div className="min-h-screen bg-blue-50 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-green-700">Buscando...</p>
+          <p className="mt-4 text-black">Buscando...</p>
         </div>
       </div>
     );
@@ -177,7 +177,7 @@ export default function AdminInquiries() {
       <div className="min-h-screen bg-blue-50 flex items-center justify-center">
         <div className="text-center">
           <h2 className="text-2xl font-bold text-yellow-700 mb-4">Error</h2>
-          <p className="text-green-700 mb-4">{error}</p>
+          <p className="text-black mb-4">{error}</p>
           <Button onClick={() => window.location.href = '/admin'} className="bg-blue-600 hover:bg-blue-700 text-white">
             Volver al login
           </Button>
@@ -193,7 +193,7 @@ export default function AdminInquiries() {
           <div className="flex justify-between items-center py-6">
             <div>
               <h1 className="text-3xl font-bold text-blue-900">Consultas de Contacto</h1>
-              <p className="text-green-700">Gestión de consultas recibidas</p>
+              <p className="text-black">Gestión de consultas recibidas</p>
             </div>
             <div className="flex items-center space-x-4">
               <Button variant="outline" onClick={() => window.location.href = '/admin/dashboard'} className="border-blue-600 text-blue-700">
