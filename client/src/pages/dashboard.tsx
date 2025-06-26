@@ -215,7 +215,7 @@ export default function Dashboard() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Métricas principales */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <Card className="bg-black">
+          <Card className="bg-white">
             <CardHeader className="bg-black">
               <CardTitle className="text-sm font-medium">Total Consultas</CardTitle>
               <Badge variant="secondary">{stats.total}</Badge>
