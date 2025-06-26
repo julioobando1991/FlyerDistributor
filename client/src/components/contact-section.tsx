@@ -105,7 +105,7 @@ export default function ContactSection() {
             }}
           >
             <div className="bg-white dark:bg-neutral-dark p-8 rounded-2xl shadow-xl text-neutral-dark dark:text-foreground">
-              <h3 className="text-2xl font-semibold text-neutral-dark mb-6">Solicitar Presupuesto</h3>
+              <h3 className="text-2xl font-semibold text-black mb-6">Solicitar Presupuesto</h3>
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                   <div className="grid md:grid-cols-2 gap-6">
