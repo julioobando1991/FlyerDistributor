@@ -85,7 +85,7 @@ export default function AdminLogin() {
             Panel de Administración
           </h2>
           <p className="mt-2 text-center text-sm text-green-700">
-            FlyerDistributor
+            Publicitas
           </p>
         </div>
         <Card className="bg-white">

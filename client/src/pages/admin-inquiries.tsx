@@ -287,7 +287,7 @@ export default function AdminInquiries() {
           </div>
           <div className="flex gap-2">
             <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded font-semibold hover:bg-blue-700 transition">Buscar</button>
-            <button type="button" onClick={handleClear} className="bg-gray-200 text-gray-700 px-4 py-2 rounded font-semibold hover:bg-gray-300 transition">Limpiar</button>
+            <button type="button" onClick={handleClear} className="bg-blue-100 text-blue-800 px-4 py-2 rounded font-semibold hover:bg-blue-200 transition">Limpiar</button>
           </div>
         </form>
         <Card className="bg-white">

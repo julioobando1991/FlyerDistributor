@@ -200,10 +200,10 @@ export default function AnalyticsPage() {
                 <p className="text-neutral">Estadísticas de interacción y visitas</p>
               </div>
               <div className="flex items-center space-x-4">
-                <Button variant="outline" onClick={() => window.location.href = '/admin/dashboard'}>
+                <Button variant="outline" onClick={() => window.location.href = '/admin/dashboard'} className="bg-blue-100 hover:bg-blue-200 text-blue-800 border-none">
                   Dashboard
                 </Button>
-                <Button variant="outline" onClick={() => window.location.href = '/admin/inquiries'}>
+                <Button variant="outline" onClick={() => window.location.href = '/admin/inquiries'} className="bg-blue-100 hover:bg-blue-200 text-blue-800 border-none">
                   Ver Consultas
                 </Button>
                 {hasNewInquiry && (
@@ -225,7 +225,7 @@ export default function AnalyticsPage() {
                   a.click();
                   a.remove();
                   window.URL.revokeObjectURL(url);
-                }}>
+                }} className="bg-blue-100 hover:bg-blue-200 text-blue-800 border-none">
                   Exportar CSV
                 </Button>
                 <Button variant="destructive" onClick={handleLogout}>
