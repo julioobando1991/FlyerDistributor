@@ -136,7 +136,7 @@ export default function Dashboard() {
       <div className="min-h-screen bg-blue-50 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-green-700">Cargando estadísticas...</p>
+          <p className="mt-4 text-black">Cargando estadísticas...</p>
         </div>
       </div>
     );
@@ -146,8 +146,8 @@ export default function Dashboard() {
     return (
       <div className="min-h-screen bg-blue-50 flex items-center justify-center">
         <div className="text-center">
-          <h2 className="text-2xl font-bold text-yellow-700 mb-4">Error</h2>
-          <p className="text-green-700 mb-4">{error}</p>
+          <h2 className="text-2xl font-bold text-black mb-4">Error</h2>
+          <p className="text-black mb-4">{error}</p>
           <Button onClick={() => window.location.href = '/admin'} className="bg-blue-600 hover:bg-blue-700 text-white">
             Volver al login
           </Button>
@@ -178,8 +178,8 @@ export default function Dashboard() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-6">
             <div>
-              <h1 className="text-3xl font-bold text-blue-900">Dashboard</h1>
-              <p className="text-green-700">Panel de administración - Publicitas</p>
+              <h1 className="text-3xl font-bold text-black">Dashboard</h1>
+              <p className="text-black">Panel de administración - Publicitas</p>
             </div>
             <div className="flex items-center space-x-4">
               <Button variant="outline" onClick={() => window.location.href = '/admin/inquiries'} className="bg-blue-100 hover:bg-blue-200 text-blue-800 border-none">Ver Consultas</Button>
@@ -217,12 +217,12 @@ export default function Dashboard() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           <Card className="bg-white">
             <CardHeader className="bg-white">
-              <CardTitle className="text-sm font-medium">Total Consultas</CardTitle>
+              <CardTitle className="text-sm font-medium text-black">Total Consultas</CardTitle>
               <Badge variant="secondary">{stats.total}</Badge>
             </CardHeader>
             <CardContent className="bg-white">
-              <div className="text-2xl font-bold">{stats.total}</div>
-              <p className="text-xs text-blue-900">
+              <div className="text-2xl font-bold text-black">{stats.total}</div>
+              <p className="text-xs text-black">
                 Consultas totales recibidas
               </p>
             </CardContent>
@@ -230,12 +230,12 @@ export default function Dashboard() {
 
           <Card className="bg-white">
             <CardHeader className="bg-white">
-              <CardTitle className="text-sm font-medium">Últimos 7 días</CardTitle>
+              <CardTitle className="text-sm font-medium text-black">Últimos 7 días</CardTitle>
               <Badge variant="secondary">{stats.last7Days}</Badge>
             </CardHeader>
             <CardContent className="bg-white">
-              <div className="text-2xl font-bold">{stats.last7Days}</div>
-              <p className="text-xs text-blue-900">
+              <div className="text-2xl font-bold text-black">{stats.last7Days}</div>
+              <p className="text-xs text-black">
                 Consultas en la última semana
               </p>
             </CardContent>
@@ -243,12 +243,12 @@ export default function Dashboard() {
 
           <Card className="bg-white">
             <CardHeader className="bg-white">
-              <CardTitle className="text-sm font-medium">Últimos 30 días</CardTitle>
+              <CardTitle className="text-sm font-medium text-black">Últimos 30 días</CardTitle>
               <Badge variant="secondary">{stats.last30Days}</Badge>
             </CardHeader>
             <CardContent className="bg-white">
-              <div className="text-2xl font-bold">{stats.last30Days}</div>
-              <p className="text-xs text-blue-900">
+              <div className="text-2xl font-bold text-black">{stats.last30Days}</div>
+              <p className="text-xs text-black">
                 Consultas en el último mes
               </p>
             </CardContent>
@@ -260,7 +260,7 @@ export default function Dashboard() {
           {/* Tendencia diaria */}
           <Card className="bg-white">
             <CardHeader className="bg-white">
-              <CardTitle>Tendencia Diaria (Últimos 7 días)</CardTitle>
+              <CardTitle className="text-black">Tendencia Diaria (Últimos 7 días)</CardTitle>
             </CardHeader>
             <CardContent className="bg-white">
               <ResponsiveContainer width="100%" height={300}>
@@ -278,7 +278,7 @@ export default function Dashboard() {
           {/* Tipos de negocio */}
           <Card className="bg-white">
             <CardHeader className="bg-white">
-              <CardTitle>Tipos de Negocio</CardTitle>
+              <CardTitle className="text-black">Tipos de Negocio</CardTitle>
             </CardHeader>
             <CardContent className="bg-white">
               <ResponsiveContainer width="100%" height={300}>
@@ -307,7 +307,7 @@ export default function Dashboard() {
         {/* Cantidad de folletos */}
         <Card className="bg-white">
           <CardHeader className="bg-white">
-            <CardTitle>Cantidad de Folletos Solicitados</CardTitle>
+            <CardTitle className="text-black">Cantidad de Folletos Solicitados</CardTitle>
           </CardHeader>
           <CardContent className="bg-white">
             <ResponsiveContainer width="100%" height={300}>

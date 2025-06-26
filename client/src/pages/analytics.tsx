@@ -141,7 +141,7 @@ export default function AnalyticsPage() {
     return (
       <div className="min-h-screen bg-blue-50 flex items-center justify-center">
         <div className="text-center">
-          <h2 className="text-2xl font-bold text-red-600 mb-4">Error</h2>
+          <h2 className="text-2xl font-bold text-black mb-4">Error</h2>
           <p className="text-black mb-4">{error}</p>
           <Button onClick={() => window.location.href = '/admin'} className="bg-blue-700 hover:bg-blue-800 text-white">
             Volver al login
@@ -416,13 +416,13 @@ export default function AnalyticsPage() {
                                     <td className="border border-gray-300 px-2 py-1 text-center font-bold text-black">
                                       {point.visits}
                                     </td>
-                                    <td className="border border-gray-300 px-2 py-1 text-center">
+                                    <td className="border border-gray-300 px-2 py-1 text-center text-black">
                                       {point.pages?.length || 0}
                                     </td>
-                                    <td className="border border-gray-300 px-2 py-1 text-center">
+                                    <td className="border border-gray-300 px-2 py-1 text-center text-black">
                                       {point.devices?.mobile || 0}
                                     </td>
-                                    <td className="border border-gray-300 px-2 py-1 text-center">
+                                    <td className="border border-gray-300 px-2 py-1 text-center text-black">
                                       {point.devices?.desktop || 0}
                                     </td>
                                     <td className="border border-gray-300 px-2 py-1 text-center text-xs text-black">
@@ -453,7 +453,7 @@ export default function AnalyticsPage() {
 
                   <Card className="mb-8">
                     <CardHeader>
-                      <CardTitle>Visitas por Dispositivo</CardTitle>
+                      <CardTitle className="text-black">Visitas por Dispositivo</CardTitle>
                     </CardHeader>
                     <CardContent>
                       <table className="w-full text-sm">

@@ -84,7 +84,7 @@ export default function AdminLogin() {
           <h2 className="mt-6 text-center text-3xl font-extrabold text-black">
             Panel de Administración
           </h2>
-          <p className="mt-2 text-center text-sm text-green-700">
+          <p className="mt-2 text-center text-sm text-black">
             Publicitas
           </p>
         </div>
@@ -125,17 +125,17 @@ export default function AdminLogin() {
               </Button>
               {/* Indicadores de seguridad */}
               {remainingAttempts !== null && remainingAttempts > 0 && (
-                <div className="text-center text-sm text-yellow-700 bg-yellow-100 p-2 rounded">
+                <div className="text-center text-sm text-black bg-yellow-100 p-2 rounded">
                   Intentos restantes: {remainingAttempts}
                 </div>
               )}
               {isBlocked && blockedUntil && (
-                <div className="text-center text-sm text-red-700 bg-yellow-200 p-2 rounded">
+                <div className="text-center text-sm text-black bg-yellow-200 p-2 rounded">
                   Cuenta bloqueada hasta: {blockedUntil}
                 </div>
               )}
               {remainingAttempts === 0 && !isBlocked && remainingAttempts !== null && (
-                <div className="text-center text-sm text-yellow-800 bg-yellow-200 p-2 rounded">
+                <div className="text-center text-sm text-black bg-yellow-200 p-2 rounded">
                   Último intento. La próxima vez se bloqueará la cuenta.
                 </div>
               )}
