@@ -262,16 +262,16 @@ export default function ContactSection() {
             }}
           >
             <div className="space-y-8">
-              <div className="bg-white dark:bg-neutral-dark p-8 rounded-2xl shadow-xl text-neutral-dark dark:text-foreground">
-                <h3 className="text-2xl font-semibold text-neutral-dark mb-6">Información de Contacto</h3>
+              <div className="bg-card p-8 rounded-2xl shadow-card text-card-foreground">
+                <h3 className="text-2xl font-semibold text-card-foreground mb-6">Información de Contacto</h3>
                 <div className="space-y-4">
                   <div className="flex items-center space-x-4">
                     <div className="bg-primary/10 p-3 rounded-full">
                       <Phone className="h-6 w-6 text-primary" />
                     </div>
                     <div>
-                      <p className="font-semibold text-neutral-dark">Teléfono</p>
-                      <p className="text-neutral">+593984098213</p>
+                      <p className="font-semibold text-card-foreground">Teléfono</p>
+                      <p className="text-card-foreground">+593984098213</p>
                     </div>
                   </div>
                   <div className="flex items-center space-x-4">
@@ -279,8 +279,8 @@ export default function ContactSection() {
                       <Mail className="h-6 w-6 text-primary" />
                     </div>
                     <div>
-                      <p className="font-semibold text-neutral-dark">Email</p>
-                      <p className="text-neutral">jobbyjc@gmail.com</p>
+                      <p className="font-semibold text-card-foreground">Email</p>
+                      <p className="text-card-foreground">jobbyjc@gmail.com</p>
                     </div>
                   </div>
                   <div className="flex items-center space-x-4">
@@ -288,23 +288,23 @@ export default function ContactSection() {
                       <MapPin className="h-6 w-6 text-primary" />
                     </div>
                     <div>
-                      <p className="font-semibold text-neutral-dark">Ubicación</p>
-                      <p className="text-neutral">Quito, Ecuador</p>
+                      <p className="font-semibold text-card-foreground">Ubicación</p>
+                      <p className="text-card-foreground">Quito, Ecuador</p>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className="bg-white dark:bg-neutral-dark p-8 rounded-2xl shadow-xl text-neutral-dark dark:text-foreground">
-                <h3 className="text-2xl font-semibold text-neutral-dark mb-6">¿Por qué elegirnos?</h3>
+              <div className="bg-card p-8 rounded-2xl shadow-card text-card-foreground">
+                <h3 className="text-2xl font-semibold text-card-foreground mb-6">¿Por qué elegirnos?</h3>
                 <div className="space-y-4">
                   <div className="flex items-start space-x-3">
                     <div className="bg-green-100 p-2 rounded-full mt-1">
                       <div className="w-2 h-2 bg-green-600 rounded-full"></div>
                     </div>
                     <div>
-                      <p className="font-semibold text-neutral-dark">Entrega Rápida</p>
-                      <p className="text-neutral text-sm">Distribución en 24-48 horas</p>
+                      <p className="font-semibold text-card-foreground">Entrega Rápida</p>
+                      <p className="text-card-foreground text-sm">Distribución en 24-48 horas</p>
                     </div>
                   </div>
                   <div className="flex items-start space-x-3">
@@ -312,8 +312,8 @@ export default function ContactSection() {
                       <div className="w-2 h-2 bg-green-600 rounded-full"></div>
                     </div>
                     <div>
-                      <p className="font-semibold text-neutral-dark">Cobertura Completa</p>
-                      <p className="text-neutral text-sm">Cobertura en Quito y principales ciudades de Ecuador</p>
+                      <p className="font-semibold text-card-foreground">Cobertura Completa</p>
+                      <p className="text-card-foreground text-sm">Cobertura en Quito y principales ciudades de Ecuador</p>
                     </div>
                   </div>
                   <div className="flex items-start space-x-3">
@@ -321,8 +321,8 @@ export default function ContactSection() {
                       <div className="w-2 h-2 bg-green-600 rounded-full"></div>
                     </div>
                     <div>
-                      <p className="font-semibold text-neutral-dark">Reportes Detallados</p>
-                      <p className="text-neutral text-sm">Seguimiento completo de la campaña</p>
+                      <p className="font-semibold text-card-foreground">Reportes Detallados</p>
+                      <p className="text-card-foreground text-sm">Seguimiento completo de la campaña</p>
                     </div>
                   </div>
                 </div>

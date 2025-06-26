@@ -51,7 +51,7 @@ export default function TestimonialsSection() {
           {testimonials.map((testimonial, index) => (
             <motion.div
               key={index}
-              className="bg-neutral-light dark:bg-neutral p-8 rounded-xl text-neutral-dark dark:text-foreground"
+              className="bg-card p-8 rounded-xl text-card-foreground"
               variants={{
                 hidden: { opacity: 0, y: 40 },
                 visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: "easeOut" } }

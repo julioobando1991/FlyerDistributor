@@ -39,24 +39,24 @@ export default function ProcessSection() {
             }
           }}
         >
-          {[0,1,2,3].map(i => (
+          {[0,1,2,3].map((_, index) => (
             <motion.div
-              key={i}
-              className="text-center bg-white dark:bg-neutral-dark p-6 rounded-xl text-neutral-dark dark:text-foreground"
+              key={index}
+              className="text-center bg-card p-6 rounded-xl text-card-foreground"
               variants={{
                 hidden: { opacity: 0, y: 40 },
                 visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: "easeOut" } }
               }}
-              whileHover={{ scale: 1.04 }}
+              whileHover={{ scale: 1.05 }}
             >
               <div className="w-20 h-20 bg-primary rounded-full flex items-center justify-center mx-auto mb-6">
-                <span className="text-white text-2xl font-bold">{i + 1}</span>
+                <span className="text-white text-2xl font-bold">{index + 1}</span>
               </div>
               <h3 className="text-xl font-semibold text-neutral-dark mb-4">
-                {i === 0 ? "Consulta Inicial" : i === 1 ? "Selección de Ubicaciones" : i === 2 ? "Distribución" : "Seguimiento"}
+                {index === 0 ? "Consulta Inicial" : index === 1 ? "Selección de Ubicaciones" : index === 2 ? "Distribución" : "Seguimiento"}
               </h3>
               <p className="text-neutral">
-                {i === 0 ? "Conversamos sobre tus objetivos, público objetivo y presupuesto para diseñar la estrategia perfecta." : i === 1 ? "Identificamos las mejores ubicaciones en Quito y Ecuador según tu mercado objetivo y área de cobertura deseada." : i === 2 ? "Nuestro equipo se encarga de la colocación estratégica de tus folletos en todas las ubicaciones acordadas." : "Recibe reportes regulares con fotografías y métricas del rendimiento de tu campaña."}
+                {index === 0 ? "Conversamos sobre tus objetivos, público objetivo y presupuesto para diseñar la estrategia perfecta." : index === 1 ? "Identificamos las mejores ubicaciones en Quito y Ecuador según tu mercado objetivo y área de cobertura deseada." : index === 2 ? "Nuestro equipo se encarga de la colocación estratégica de tus folletos en todas las ubicaciones acordadas." : "Recibe reportes regulares con fotografías y métricas del rendimiento de tu campaña."}
               </p>
             </motion.div>
           ))}

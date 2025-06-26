@@ -12,7 +12,7 @@ import React, { useState } from "react";
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-gradient-main">
       <Header />
       <HeroSection />
       <ServicesSection />

@@ -85,7 +85,7 @@ export default function AboutSection() {
               {stats.map((stat, index) => (
                 <motion.div
                   key={index}
-                  className="bg-white dark:bg-neutral-dark p-6 rounded-lg shadow-lg text-neutral-dark dark:text-foreground"
+                  className="bg-card p-6 rounded-lg shadow-card text-card-foreground"
                   variants={{
                     hidden: { opacity: 0, y: 30 },
                     visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } }

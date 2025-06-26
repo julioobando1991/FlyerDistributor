@@ -37,7 +37,7 @@ export default function BenefitsSection() {
               {[0,1,2,3].map(i => (
                 <motion.div
                   key={i}
-                  className="flex items-start space-x-4 bg-white dark:bg-neutral-dark p-4 rounded-lg text-neutral-dark dark:text-foreground"
+                  className="flex items-start space-x-4 bg-card p-4 rounded-lg text-card-foreground"
                   variants={{
                     hidden: { opacity: 0, x: -30 },
                     visible: { opacity: 1, x: 0, transition: { duration: 0.6, ease: "easeOut" } }

@@ -33,7 +33,7 @@ export default function ServicesSection() {
           {[0,1,2].map(i => (
             <motion.div
               key={i}
-              className="bg-white dark:bg-neutral-dark p-8 rounded-xl shadow-lg hover:shadow-xl transition-shadow text-neutral-dark dark:text-foreground"
+              className="bg-card p-8 rounded-xl shadow-card hover:shadow-xl transition-shadow text-card-foreground"
               variants={{
                 hidden: { opacity: 0, y: 40 },
                 visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: "easeOut" } }
