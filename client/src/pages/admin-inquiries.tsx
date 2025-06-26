@@ -163,10 +163,10 @@ export default function AdminInquiries() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-blue-50 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Buscando...</p>
+          <p className="mt-4 text-green-700">Buscando...</p>
         </div>
       </div>
     );
@@ -174,11 +174,11 @@ export default function AdminInquiries() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-blue-50 flex items-center justify-center">
         <div className="text-center">
-          <h2 className="text-2xl font-bold text-red-600 mb-4">Error</h2>
-          <p className="text-gray-600 mb-4">{error}</p>
-          <Button onClick={() => window.location.href = '/admin'}>
+          <h2 className="text-2xl font-bold text-yellow-700 mb-4">Error</h2>
+          <p className="text-green-700 mb-4">{error}</p>
+          <Button onClick={() => window.location.href = '/admin'} className="bg-blue-600 hover:bg-blue-700 text-white">
             Volver al login
           </Button>
         </div>
@@ -187,16 +187,16 @@ export default function AdminInquiries() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-blue-50">
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-6">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Consultas de Contacto</h1>
-              <p className="text-gray-600">Gestión de consultas recibidas</p>
+              <h1 className="text-3xl font-bold text-blue-900">Consultas de Contacto</h1>
+              <p className="text-green-700">Gestión de consultas recibidas</p>
             </div>
             <div className="flex items-center space-x-4">
-              <Button variant="outline" onClick={() => window.location.href = '/admin/dashboard'}>
+              <Button variant="outline" onClick={() => window.location.href = '/admin/dashboard'} className="border-blue-600 text-blue-700">
                 Dashboard
               </Button>
               {hasNewInquiry && (

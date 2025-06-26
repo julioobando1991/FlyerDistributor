@@ -78,19 +78,19 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-blue-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8">
         <div>
-          <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
+          <h2 className="mt-6 text-center text-3xl font-extrabold text-blue-900">
             Panel de Administración
           </h2>
-          <p className="mt-2 text-center text-sm text-gray-600">
+          <p className="mt-2 text-center text-sm text-green-700">
             FlyerDistributor
           </p>
         </div>
         <Card>
           <CardHeader>
-            <CardTitle className="text-center">Iniciar Sesión</CardTitle>
+            <CardTitle className="text-center text-blue-800">Iniciar Sesión</CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-6">
@@ -118,7 +118,7 @@ export default function AdminLogin() {
               </div>
               <Button
                 type="submit"
-                className="w-full"
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white"
                 disabled={loading || isBlocked}
               >
                 {loading ? 'Iniciando sesión...' : isBlocked ? 'Cuenta bloqueada' : 'Iniciar Sesión'}
@@ -126,19 +126,19 @@ export default function AdminLogin() {
               
               {/* Indicadores de seguridad */}
               {remainingAttempts !== null && remainingAttempts > 0 && (
-                <div className="text-center text-sm text-orange-600 bg-orange-50 p-2 rounded">
+                <div className="text-center text-sm text-yellow-700 bg-yellow-100 p-2 rounded">
                   Intentos restantes: {remainingAttempts}
                 </div>
               )}
               
               {isBlocked && blockedUntil && (
-                <div className="text-center text-sm text-red-600 bg-red-50 p-2 rounded">
+                <div className="text-center text-sm text-red-700 bg-yellow-200 p-2 rounded">
                   Cuenta bloqueada hasta: {blockedUntil}
                 </div>
               )}
               
               {remainingAttempts === 0 && !isBlocked && remainingAttempts !== null && (
-                <div className="text-center text-sm text-red-600 bg-red-50 p-2 rounded">
+                <div className="text-center text-sm text-yellow-800 bg-yellow-200 p-2 rounded">
                   Último intento. La próxima vez se bloqueará la cuenta.
                 </div>
               )}
