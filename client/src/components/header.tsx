@@ -20,7 +20,7 @@ export default function Header() {
           <div className="flex items-center">
             <div className="text-2xl font-bold text-white flex items-center">
               <Send className="h-6 w-6 mr-2 text-primary" />
-              FlyerDistribución
+              Publicitas
             </div>
           </div>
           
