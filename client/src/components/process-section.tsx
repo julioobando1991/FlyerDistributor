@@ -42,7 +42,7 @@ export default function ProcessSection() {
           {[0,1,2,3].map((_, index) => (
             <motion.div
               key={index}
-              className="text-center bg-card p-6 rounded-xl text-card-foreground"
+              className="text-center bg-[#22304a] p-6 rounded-xl text-white"
               variants={{
                 hidden: { opacity: 0, y: 40 },
                 visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: "easeOut" } }

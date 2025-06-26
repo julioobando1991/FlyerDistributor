@@ -10,7 +10,6 @@ import AdminInquiries from '@/pages/admin-inquiries';
 import Dashboard from '@/pages/dashboard';
 import AnalyticsPage from '@/pages/analytics';
 import { useAnalytics } from "./hooks/useAnalytics";
-import WhatsappButton from "@/components/whatsapp-button";
 import { useEffect, useState } from "react";
 
 declare global {
@@ -65,7 +64,6 @@ function App() {
         </Router>
         <Toaster />
       </TooltipProvider>
-      <WhatsappButton />
     </QueryClientProvider>
   );
 }
