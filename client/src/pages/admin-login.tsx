@@ -78,13 +78,13 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-neutral-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-blue-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8">
         <div>
           <h2 className="mt-6 text-center text-3xl font-extrabold text-blue-900">
             Panel de Administración
           </h2>
-          <p className="mt-2 text-center text-sm text-neutral-600">
+          <p className="mt-2 text-center text-sm text-blue-900">
             FlyerDistributor
           </p>
         </div>
@@ -95,25 +95,25 @@ export default function AdminLogin() {
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-6">
               <div>
-                <Label htmlFor="username" className="text-neutral-800">Usuario</Label>
+                <Label htmlFor="username" className="text-blue-900">Usuario</Label>
                 <Input
                   id="username"
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   required
-                  className="mt-1 border-neutral-300 focus:border-blue-700 focus:ring-blue-700"
+                  className="mt-1 border-neutral-300 focus:border-blue-700 focus:ring-blue-700 text-blue-900"
                 />
               </div>
               <div>
-                <Label htmlFor="password" className="text-neutral-800">Contraseña</Label>
+                <Label htmlFor="password" className="text-blue-900">Contraseña</Label>
                 <Input
                   id="password"
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  className="mt-1 border-neutral-300 focus:border-blue-700 focus:ring-blue-700"
+                  className="mt-1 border-neutral-300 focus:border-blue-700 focus:ring-blue-700 text-blue-900"
                 />
               </div>
               <Button

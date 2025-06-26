@@ -133,10 +133,10 @@ export default function Dashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-neutral-50 flex items-center justify-center">
+      <div className="min-h-screen bg-blue-50 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-700 mx-auto"></div>
-          <p className="mt-4 text-neutral-600">Cargando estadísticas...</p>
+          <p className="mt-4 text-blue-900">Cargando estadísticas...</p>
         </div>
       </div>
     );
@@ -144,10 +144,10 @@ export default function Dashboard() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-neutral-50 flex items-center justify-center">
+      <div className="min-h-screen bg-blue-50 flex items-center justify-center">
         <div className="text-center">
           <h2 className="text-2xl font-bold text-red-600 mb-4">Error</h2>
-          <p className="text-neutral-600 mb-4">{error}</p>
+          <p className="text-blue-900 mb-4">{error}</p>
           <Button onClick={() => window.location.href = '/admin'} className="bg-blue-700 hover:bg-blue-800 text-white">
             Volver al login
           </Button>
@@ -172,20 +172,20 @@ export default function Dashboard() {
   }));
 
   return (
-    <div className="min-h-screen bg-neutral-50">
+    <div className="min-h-screen bg-blue-50">
       {/* Header */}
       <div className="bg-white shadow-sm border-b border-neutral-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-6">
             <div>
               <h1 className="text-3xl font-bold text-blue-900">Dashboard</h1>
-              <p className="text-neutral-600">Panel de administración - FlyerDistributor</p>
+              <p className="text-blue-900">Panel de administración - FlyerDistributor</p>
             </div>
             <div className="flex items-center space-x-4">
               <Button variant="outline" onClick={() => window.location.href = '/admin/inquiries'} className="border-blue-700 text-blue-700">
                 Ver Consultas
               </Button>
-              <Button variant="outline" onClick={() => window.location.href = '/admin/analytics'} className="border-neutral-300 text-neutral-800">
+              <Button variant="outline" onClick={() => window.location.href = '/admin/analytics'} className="border-neutral-300 text-blue-900">
                 Ver Analítica
               </Button>
               {hasNewInquiry && (
@@ -207,7 +207,7 @@ export default function Dashboard() {
                 a.click();
                 a.remove();
                 window.URL.revokeObjectURL(url);
-              }} className="border-neutral-300 text-neutral-800">
+              }} className="border-neutral-300 text-blue-900">
                 Exportar CSV
               </Button>
               <Button variant="destructive" onClick={handleLogout} className="bg-red-600 hover:bg-red-700 text-white">
