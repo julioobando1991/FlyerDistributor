@@ -306,10 +306,10 @@ export default function Dashboard() {
 
         {/* Cantidad de folletos */}
         <Card className="bg-white">
-          <CardHeader className="bg-black">
+          <CardHeader className="bg-white">
             <CardTitle>Cantidad de Folletos Solicitados</CardTitle>
           </CardHeader>
-          <CardContent className="bg-white">
+          <CardContent className="bg-black">
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={flyerQuantityData}>
                 <CartesianGrid strokeDasharray="3 3" />
