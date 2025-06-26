@@ -128,10 +128,10 @@ export default function AnalyticsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-blue-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Cargando analítica...</p>
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-700 mx-auto"></div>
+          <p className="mt-4 text-black">Cargando analítica...</p>
         </div>
       </div>
     );
@@ -139,11 +139,11 @@ export default function AnalyticsPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-blue-50 flex items-center justify-center">
         <div className="text-center">
           <h2 className="text-2xl font-bold text-red-600 mb-4">Error</h2>
-          <p className="text-gray-600 mb-4">{error}</p>
-          <Button onClick={() => window.location.href = '/admin'}>
+          <p className="text-black mb-4">{error}</p>
+          <Button onClick={() => window.location.href = '/admin'} className="bg-blue-700 hover:bg-blue-800 text-white">
             Volver al login
           </Button>
         </div>
@@ -190,14 +190,14 @@ export default function AnalyticsPage() {
 
   return (
     <TooltipProvider>
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-blue-50">
         {/* Header */}
-        <div className="bg-white shadow-sm border-b">
+        <div className="bg-white shadow-sm border-b border-neutral-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex justify-between items-center py-6">
               <div>
-                <h1 className="text-3xl font-bold text-neutral">Analítica y Mapa de Calor</h1>
-                <p className="text-neutral">Estadísticas de interacción y visitas</p>
+                <h1 className="text-3xl font-bold text-black">Analítica y Mapa de Calor</h1>
+                <p className="text-black">Estadísticas de interacción y visitas</p>
               </div>
               <div className="flex items-center space-x-4">
                 <Button variant="outline" onClick={() => window.location.href = '/admin/dashboard'} className="bg-blue-100 hover:bg-blue-200 text-blue-800 border-none">
@@ -207,7 +207,7 @@ export default function AnalyticsPage() {
                   Ver Consultas
                 </Button>
                 {hasNewInquiry && (
-                  <span className="inline-block bg-red-500 text-white text-xs rounded-full px-2 py-0.5 animate-bounce">¡Nueva!</span>
+                  <span className="inline-block bg-red-600 text-white text-xs rounded-full px-2 py-0.5 animate-bounce">¡Nueva!</span>
                 )}
                 <Button variant="outline" onClick={async () => {
                   const token = localStorage.getItem('adminToken');
@@ -228,7 +228,7 @@ export default function AnalyticsPage() {
                 }} className="bg-blue-100 hover:bg-blue-200 text-blue-800 border-none">
                   Exportar CSV
                 </Button>
-                <Button variant="destructive" onClick={handleLogout}>
+                <Button variant="destructive" onClick={handleLogout} className="bg-red-600 hover:bg-red-700 text-white">
                   Cerrar Sesión
                 </Button>
               </div>
@@ -239,16 +239,16 @@ export default function AnalyticsPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <Card className="bg-white">
             <CardHeader className="bg-white">
-              <CardTitle>Analítica de Visitas y Comportamiento</CardTitle>
+              <CardTitle className="text-black">Analítica de Visitas y Comportamiento</CardTitle>
             </CardHeader>
             <CardContent className="bg-white">
               {!analytics ? (
-                <div className="text-center text-gray-400">Cargando analítica...</div>
+                <div className="text-center text-black">Cargando analítica...</div>
               ) : (
                 <div className="space-y-8">
                   {/* Visitas por página */}
                   <div>
-                    <h3 className="font-semibold mb-2">Visitas por Página</h3>
+                    <h3 className="font-semibold mb-2 text-black">Visitas por Página</h3>
                     <ResponsiveContainer width="100%" height={220}>
                       <BarChart data={analytics.pageviews.map((p: any) => ({ ...p, page: PAGE_LABELS[p.page] || p.page }))}>
                         <CartesianGrid strokeDasharray="3 3" />
@@ -262,7 +262,7 @@ export default function AnalyticsPage() {
 
                   {/* Tiempo promedio en página */}
                   <div>
-                    <h3 className="font-semibold mb-2">Tiempo Promedio en Página <span className="text-xs text-gray-500">(segundos)</span></h3>
+                    <h3 className="font-semibold mb-2 text-black">Tiempo Promedio en Página <span className="text-xs text-gray-500">(segundos)</span></h3>
                     <ResponsiveContainer width="100%" height={220}>
                       <BarChart data={analytics.times.map((t: any) => ({ ...t, page: PAGE_LABELS[t.page] || t.page, avgDuration: t.avgDuration / 1000 }))}>
                         <CartesianGrid strokeDasharray="3 3" />
@@ -276,7 +276,7 @@ export default function AnalyticsPage() {
 
                   {/* Profundidad de scroll promedio */}
                   <div>
-                    <h3 className="font-semibold mb-2">Profundidad de Scroll Promedio</h3>
+                    <h3 className="font-semibold mb-2 text-black">Profundidad de Scroll Promedio</h3>
                     <ResponsiveContainer width="100%" height={220}>
                       <BarChart data={scrolls.map((s: any) => ({ ...s, page: PAGE_LABELS[s.page] || s.page }))}>
                         <CartesianGrid strokeDasharray="3 3" />
@@ -292,22 +292,22 @@ export default function AnalyticsPage() {
 
                   {/* Heatmap de clicks por selector */}
                   <div>
-                    <h3 className="font-semibold mb-2">Mapa de Calor de Clicks (por elemento y página)</h3>
+                    <h3 className="font-semibold mb-2 text-black">Mapa de Calor de Clicks (por elemento y página)</h3>
                     <div className="overflow-x-auto">
                       <table className="min-w-full border text-xs">
                         <thead>
-                          <tr className="bg-gray-100">
-                            <th className="border px-2 py-1">Página</th>
-                            <th className="border px-2 py-1">Elemento</th>
-                            <th className="border px-2 py-1">Tipo</th>
-                            <th className="border px-2 py-1">Clicks</th>
+                          <tr className="bg-blue-50">
+                            <th className="border px-2 py-1 text-left text-black">Página</th>
+                            <th className="border px-2 py-1 text-left text-black">Elemento</th>
+                            <th className="border px-2 py-1 text-left text-black">Tipo</th>
+                            <th className="border px-2 py-1 text-center text-black">Clicks</th>
                           </tr>
                         </thead>
                         <tbody>
                           {analytics.clicks.map((row: any, i: number) => (
                             <tr key={i} style={{ background: getHeatColor(row.count, maxClicks) }}>
-                              <td className="border px-2 py-1">{PAGE_LABELS[row.page] || row.page}</td>
-                              <td className="border px-2 py-1 font-mono truncate max-w-xs">
+                              <td className="border px-2 py-1 text-black">{PAGE_LABELS[row.page] || row.page}</td>
+                              <td className="border px-2 py-1 font-mono truncate max-w-xs text-black">
                                 <Tooltip>
                                   <TooltipTrigger asChild>
                                     <span>{simplifySelector(row.selector)}</span>
@@ -317,8 +317,8 @@ export default function AnalyticsPage() {
                                   </TooltipContent>
                                 </Tooltip>
                               </td>
-                              <td className="border px-2 py-1">{getElementType(row.selector)}</td>
-                              <td className="border px-2 py-1 text-center font-bold">{row.count}</td>
+                              <td className="border px-2 py-1 text-black">{getElementType(row.selector)}</td>
+                              <td className="border px-2 py-1 text-center font-bold text-black">{row.count}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -329,7 +329,7 @@ export default function AnalyticsPage() {
 
                   {/* Mapa de calor geográfico */}
                   <div>
-                    <h3 className="font-semibold mb-2">Mapa de Calor Geográfico</h3>
+                    <h3 className="font-semibold mb-2 text-black">Mapa de Calor Geográfico</h3>
                     <div className="relative">
                       <div className="w-full h-[400px] rounded-2xl overflow-hidden shadow">
                         <MapContainer center={[-1.8312, -78.1834]} zoom={6} style={{ height: '100%', width: '100%' }} scrollWheelZoom={true}>
@@ -347,7 +347,7 @@ export default function AnalyticsPage() {
                               >
                                 <LeafletTooltip direction="top" offset={[0, -10]} opacity={1} permanent>
                                   <div className="text-xs">
-                                    <div className="font-bold">{point.city}, {point.country}</div>
+                                    <div className="font-bold text-black">{point.city}, {point.country}</div>
                                     <div>Visitas: {point.visits}</div>
                                     <div>Última visita: {point.lastVisit}</div>
                                     <div>Páginas: {point.pages?.length || 0}</div>
@@ -362,23 +362,23 @@ export default function AnalyticsPage() {
                       
                       {/* Leyenda del mapa */}
                       <div className="absolute top-4 right-4 bg-white p-3 rounded-lg shadow-lg text-xs">
-                        <div className="font-semibold mb-2">Leyenda</div>
+                        <div className="font-semibold mb-2 text-black">Leyenda</div>
                         <div className="space-y-1">
                           <div className="flex items-center">
-                            <div className="w-3 h-3 rounded-full bg-red-500 mr-2"></div>
-                            <span>Muchas visitas</span>
+                            <div className="w-3 h-3 rounded-full bg-blue-900 mr-2"></div>
+                            <span className="text-black">Muchas visitas</span>
                           </div>
                           <div className="flex items-center">
-                            <div className="w-3 h-3 rounded-full bg-orange-500 mr-2"></div>
-                            <span>Visitas moderadas</span>
+                            <div className="w-3 h-3 rounded-full bg-blue-700 mr-2"></div>
+                            <span className="text-black">Visitas moderadas</span>
                           </div>
                           <div className="flex items-center">
-                            <div className="w-3 h-3 rounded-full bg-yellow-500 mr-2"></div>
-                            <span>Algunas visitas</span>
+                            <div className="w-3 h-3 rounded-full bg-blue-500 mr-2"></div>
+                            <span className="text-black">Algunas visitas</span>
                           </div>
                           <div className="flex items-center">
-                            <div className="w-3 h-3 rounded-full bg-green-500 mr-2"></div>
-                            <span>Pocas visitas</span>
+                            <div className="w-3 h-3 rounded-full bg-blue-300 mr-2"></div>
+                            <span className="text-black">Pocas visitas</span>
                           </div>
                         </div>
                         <div className="mt-2 pt-2 border-t text-gray-500">
@@ -391,29 +391,29 @@ export default function AnalyticsPage() {
                     {/* Tabla de estadísticas geográficas */}
                     {hasGeo && (
                       <div className="mt-4">
-                        <h4 className="font-semibold mb-3">Estadísticas por Ubicación</h4>
+                        <h4 className="font-semibold mb-3 text-black">Estadísticas por Ubicación</h4>
                         <div className="overflow-x-auto">
                           <table className="w-full border-collapse border border-gray-300 text-xs">
                             <thead>
-                              <tr className="bg-gray-50">
-                                <th className="border border-gray-300 px-2 py-1 text-left">Ubicación</th>
-                                <th className="border border-gray-300 px-2 py-1 text-center">Visitas</th>
-                                <th className="border border-gray-300 px-2 py-1 text-center">Páginas</th>
-                                <th className="border border-gray-300 px-2 py-1 text-center">Móvil</th>
-                                <th className="border border-gray-300 px-2 py-1 text-center">Escritorio</th>
-                                <th className="border border-gray-300 px-2 py-1 text-center">Última Visita</th>
+                              <tr className="bg-blue-50">
+                                <th className="border border-gray-300 px-2 py-1 text-left text-black">Ubicación</th>
+                                <th className="border border-gray-300 px-2 py-1 text-center text-black">Visitas</th>
+                                <th className="border border-gray-300 px-2 py-1 text-center text-black">Páginas</th>
+                                <th className="border border-gray-300 px-2 py-1 text-center text-black">Móvil</th>
+                                <th className="border border-gray-300 px-2 py-1 text-center text-black">Escritorio</th>
+                                <th className="border border-gray-300 px-2 py-1 text-center text-black">Última Visita</th>
                               </tr>
                             </thead>
                             <tbody>
                               {geoPoints
                                 .sort((a: any, b: any) => (b.visits || 0) - (a.visits || 0))
                                 .map((point: any, idx: number) => (
-                                  <tr key={idx} className="hover:bg-gray-50">
+                                  <tr key={idx} className="hover:bg-blue-50">
                                     <td className="border border-gray-300 px-2 py-1">
-                                      <div className="font-medium">{point.city}</div>
+                                      <div className="font-medium text-black">{point.city}</div>
                                       <div className="text-gray-500">{point.country}</div>
                                     </td>
-                                    <td className="border border-gray-300 px-2 py-1 text-center font-bold">
+                                    <td className="border border-gray-300 px-2 py-1 text-center font-bold text-black">
                                       {point.visits}
                                     </td>
                                     <td className="border border-gray-300 px-2 py-1 text-center">
@@ -425,7 +425,7 @@ export default function AnalyticsPage() {
                                     <td className="border border-gray-300 px-2 py-1 text-center">
                                       {point.devices?.desktop || 0}
                                     </td>
-                                    <td className="border border-gray-300 px-2 py-1 text-center text-xs">
+                                    <td className="border border-gray-300 px-2 py-1 text-center text-xs text-black">
                                       {point.lastVisit}
                                     </td>
                                   </tr>
@@ -439,14 +439,14 @@ export default function AnalyticsPage() {
 
                   {/* Tabla de visitas por dispositivo */}
                   <div>
-                    <h3 className="font-semibold mb-2">Visitas por Dispositivo</h3>
+                    <h3 className="font-semibold mb-2 text-black">Visitas por Dispositivo</h3>
                     <ResponsiveContainer width="100%" height={220}>
                       <BarChart data={deviceData}>
                         <CartesianGrid strokeDasharray="3 3" />
                         <XAxis dataKey="device" />
                         <YAxis allowDecimals={false} />
                         <RechartsTooltip />
-                        <Bar dataKey="visits" fill="#82ca9d" />
+                        <Bar dataKey="visits" fill="#2563eb" />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -459,15 +459,15 @@ export default function AnalyticsPage() {
                       <table className="w-full text-sm">
                         <thead>
                           <tr>
-                            <th className="text-left py-2">Dispositivo</th>
-                            <th className="text-left py-2">Visitas</th>
+                            <th className="text-left py-2 text-black">Dispositivo</th>
+                            <th className="text-left py-2 text-black">Visitas</th>
                           </tr>
                         </thead>
                         <tbody>
                           {deviceData.map((device, index) => (
                             <tr key={index}>
-                              <td className="py-2">{device.device}</td>
-                              <td className="py-2">{device.visits}</td>
+                              <td className="py-2 text-black">{device.device}</td>
+                              <td className="py-2 text-black">{device.visits}</td>
                             </tr>
                           ))}
                         </tbody>

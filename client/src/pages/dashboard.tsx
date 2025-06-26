@@ -305,7 +305,7 @@ export default function Dashboard() {
         </div>
 
         {/* Cantidad de folletos */}
-        <Card className="bg-black">
+        <Card className="bg-white">
           <CardHeader className="bg-white">
             <CardTitle>Cantidad de Folletos Solicitados</CardTitle>
           </CardHeader>
