@@ -290,30 +290,28 @@ export default function AdminInquiries() {
             <button type="button" onClick={handleClear} className="bg-gray-200 text-gray-700 px-4 py-2 rounded font-semibold hover:bg-gray-300 transition">Limpiar</button>
           </div>
         </form>
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle>
-                Lista de Consultas ({inquiries.length})
-                {hasActiveFilters() && (
-                  <span className="ml-2 text-sm font-normal text-blue-600">
-                    • Filtros activos: {getActiveFiltersCount()}
-                  </span>
-                )}
-              </CardTitle>
+        <Card className="bg-white">
+          <CardHeader className="bg-white">
+            <CardTitle>
+              Lista de Consultas ({inquiries.length})
               {hasActiveFilters() && (
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  onClick={handleClear}
-                  className="text-xs"
-                >
-                  Limpiar filtros
-                </Button>
+                <span className="ml-2 text-sm font-normal text-blue-600">
+                  • Filtros activos: {getActiveFiltersCount()}
+                </span>
               )}
-            </div>
+            </CardTitle>
+            {hasActiveFilters() && (
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={handleClear}
+                className="text-xs"
+              >
+                Limpiar filtros
+              </Button>
+            )}
           </CardHeader>
-          <CardContent>
+          <CardContent className="bg-white">
             {searching ? (
               <div className="text-center py-8">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>

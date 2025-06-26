@@ -88,7 +88,7 @@ export default function AdminLogin() {
             FlyerDistributor
           </p>
         </div>
-        <Card>
+        <Card className="bg-white">
           <CardHeader>
             <CardTitle className="text-center text-blue-800">Iniciar Sesión</CardTitle>
           </CardHeader>
