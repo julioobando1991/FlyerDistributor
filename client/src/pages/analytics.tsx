@@ -44,10 +44,10 @@ function getElementType(selector: string) {
 function getHeatColor(count: number, max: number) {
   if (max === 0) return '#fff';
   const percent = count / max;
-  if (percent > 0.7) return '#ff3b30'; // rojo
-  if (percent > 0.4) return '#ff9500'; // naranja
-  if (percent > 0.15) return '#ffe082'; // amarillo claro
-  return '#fff'; // blanco
+  if (percent > 0.7) return '#2563eb'; // azul fuerte
+  if (percent > 0.4) return '#60a5fa'; // azul medio
+  if (percent > 0.15) return '#bae6fd'; // azul claro
+  return '#e0e7ef'; // gris azulado muy claro
 }
 
 export default function AnalyticsPage() {
@@ -128,10 +128,10 @@ export default function AnalyticsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-neutral-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Cargando analítica...</p>
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-700 mx-auto"></div>
+          <p className="mt-4 text-neutral-600">Cargando analítica...</p>
         </div>
       </div>
     );
@@ -139,11 +139,11 @@ export default function AnalyticsPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-neutral-50 flex items-center justify-center">
         <div className="text-center">
           <h2 className="text-2xl font-bold text-red-600 mb-4">Error</h2>
-          <p className="text-gray-600 mb-4">{error}</p>
-          <Button onClick={() => window.location.href = '/admin'}>
+          <p className="text-neutral-600 mb-4">{error}</p>
+          <Button onClick={() => window.location.href = '/admin'} className="bg-blue-700 hover:bg-blue-800 text-white">
             Volver al login
           </Button>
         </div>
@@ -172,10 +172,10 @@ export default function AnalyticsPage() {
   // Función para obtener el color del marcador basado en las visitas
   const getMarkerColor = (visits: number) => {
     const ratio = visits / maxVisits;
-    if (ratio > 0.8) return '#ff3b30'; // Rojo para muchas visitas
-    if (ratio > 0.5) return '#ff9500'; // Naranja
-    if (ratio > 0.2) return '#ffcc00'; // Amarillo
-    return '#25D366'; // Verde para pocas visitas
+    if (ratio > 0.8) return '#2563eb'; // azul fuerte
+    if (ratio > 0.5) return '#60a5fa'; // azul medio
+    if (ratio > 0.2) return '#bae6fd'; // azul claro
+    return '#e0e7ef'; // gris azulado muy claro
   };
 
   // Scroll: datos para gráficos
@@ -190,24 +190,24 @@ export default function AnalyticsPage() {
 
   return (
     <TooltipProvider>
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-neutral-50">
         {/* Header */}
-        <div className="bg-white shadow-sm border-b">
+        <div className="bg-white shadow-sm border-b border-neutral-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex justify-between items-center py-6">
               <div>
-                <h1 className="text-3xl font-bold text-neutral">Analítica y Mapa de Calor</h1>
-                <p className="text-neutral">Estadísticas de interacción y visitas</p>
+                <h1 className="text-3xl font-bold text-blue-900">Analítica y Mapa de Calor</h1>
+                <p className="text-neutral-600">Estadísticas de interacción y visitas</p>
               </div>
               <div className="flex items-center space-x-4">
-                <Button variant="outline" onClick={() => window.location.href = '/admin/dashboard'}>
+                <Button variant="outline" onClick={() => window.location.href = '/admin/dashboard'} className="border-blue-700 text-blue-700">
                   Dashboard
                 </Button>
-                <Button variant="outline" onClick={() => window.location.href = '/admin/inquiries'}>
+                <Button variant="outline" onClick={() => window.location.href = '/admin/inquiries'} className="border-neutral-300 text-neutral-800">
                   Ver Consultas
                 </Button>
                 {hasNewInquiry && (
-                  <span className="inline-block bg-red-500 text-white text-xs rounded-full px-2 py-0.5 animate-bounce">¡Nueva!</span>
+                  <span className="inline-block bg-red-600 text-white text-xs rounded-full px-2 py-0.5 animate-bounce">¡Nueva!</span>
                 )}
                 <Button variant="outline" onClick={async () => {
                   const token = localStorage.getItem('adminToken');
@@ -225,10 +225,10 @@ export default function AnalyticsPage() {
                   a.click();
                   a.remove();
                   window.URL.revokeObjectURL(url);
-                }}>
+                }} className="border-neutral-300 text-neutral-800">
                   Exportar CSV
                 </Button>
-                <Button variant="destructive" onClick={handleLogout}>
+                <Button variant="destructive" onClick={handleLogout} className="bg-red-600 hover:bg-red-700 text-white">
                   Cerrar Sesión
                 </Button>
               </div>

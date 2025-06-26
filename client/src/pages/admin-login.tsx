@@ -78,67 +78,64 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-blue-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-neutral-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8">
         <div>
           <h2 className="mt-6 text-center text-3xl font-extrabold text-blue-900">
             Panel de Administración
           </h2>
-          <p className="mt-2 text-center text-sm text-green-700">
+          <p className="mt-2 text-center text-sm text-neutral-600">
             FlyerDistributor
           </p>
         </div>
         <Card>
           <CardHeader>
-            <CardTitle className="text-center text-blue-800">Iniciar Sesión</CardTitle>
+            <CardTitle className="text-center text-blue-900">Iniciar Sesión</CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-6">
               <div>
-                <Label htmlFor="username">Usuario</Label>
+                <Label htmlFor="username" className="text-neutral-800">Usuario</Label>
                 <Input
                   id="username"
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   required
-                  className="mt-1"
+                  className="mt-1 border-neutral-300 focus:border-blue-700 focus:ring-blue-700"
                 />
               </div>
               <div>
-                <Label htmlFor="password">Contraseña</Label>
+                <Label htmlFor="password" className="text-neutral-800">Contraseña</Label>
                 <Input
                   id="password"
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  className="mt-1"
+                  className="mt-1 border-neutral-300 focus:border-blue-700 focus:ring-blue-700"
                 />
               </div>
               <Button
                 type="submit"
-                className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+                className="w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold"
                 disabled={loading || isBlocked}
               >
                 {loading ? 'Iniciando sesión...' : isBlocked ? 'Cuenta bloqueada' : 'Iniciar Sesión'}
               </Button>
-              
               {/* Indicadores de seguridad */}
               {remainingAttempts !== null && remainingAttempts > 0 && (
-                <div className="text-center text-sm text-yellow-700 bg-yellow-100 p-2 rounded">
+                <div className="text-center text-sm text-yellow-800 bg-yellow-100 p-2 rounded border border-yellow-200">
                   Intentos restantes: {remainingAttempts}
                 </div>
               )}
-              
               {isBlocked && blockedUntil && (
-                <div className="text-center text-sm text-red-700 bg-yellow-200 p-2 rounded">
+                <div className="text-center text-sm text-red-600 bg-red-50 p-2 rounded border border-red-200">
                   Cuenta bloqueada hasta: {blockedUntil}
                 </div>
               )}
-              
               {remainingAttempts === 0 && !isBlocked && remainingAttempts !== null && (
-                <div className="text-center text-sm text-yellow-800 bg-yellow-200 p-2 rounded">
+                <div className="text-center text-sm text-yellow-900 bg-yellow-100 p-2 rounded border border-yellow-200">
                   Último intento. La próxima vez se bloqueará la cuenta.
                 </div>
               )}
