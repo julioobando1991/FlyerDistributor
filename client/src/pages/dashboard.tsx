@@ -216,11 +216,11 @@ export default function Dashboard() {
         {/* Métricas principales */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           <Card className="bg-white">
-            <CardHeader className="bg-black">
+            <CardHeader className="bg-white">
               <CardTitle className="text-sm font-medium">Total Consultas</CardTitle>
               <Badge variant="secondary">{stats.total}</Badge>
             </CardHeader>
-            <CardContent className="bg-black">
+            <CardContent className="bg-white">
               <div className="text-2xl font-bold">{stats.total}</div>
               <p className="text-xs text-blue-900">
                 Consultas totales recibidas
@@ -228,12 +228,12 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card className="bg-black">
-            <CardHeader className="bg-black">
+          <Card className="bg-white">
+            <CardHeader className="bg-white">
               <CardTitle className="text-sm font-medium">Últimos 7 días</CardTitle>
               <Badge variant="secondary">{stats.last7Days}</Badge>
             </CardHeader>
-            <CardContent className="bg-black">
+            <CardContent className="bg-white">
               <div className="text-2xl font-bold">{stats.last7Days}</div>
               <p className="text-xs text-blue-900">
                 Consultas en la última semana
@@ -241,12 +241,12 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card className="bg-black">
-            <CardHeader className="bg-black">
+          <Card className="bg-white">
+            <CardHeader className="bg-white">
               <CardTitle className="text-sm font-medium">Últimos 30 días</CardTitle>
               <Badge variant="secondary">{stats.last30Days}</Badge>
             </CardHeader>
-            <CardContent className="bg-black">
+            <CardContent className="bg-white">
               <div className="text-2xl font-bold">{stats.last30Days}</div>
               <p className="text-xs text-blue-900">
                 Consultas en el último mes
@@ -258,11 +258,11 @@ export default function Dashboard() {
         {/* Gráficos */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
           {/* Tendencia diaria */}
-          <Card className="bg-black">
-            <CardHeader className="bg-black">
+          <Card className="bg-white">
+            <CardHeader className="bg-white">
               <CardTitle>Tendencia Diaria (Últimos 7 días)</CardTitle>
             </CardHeader>
-            <CardContent className="bg-black">
+            <CardContent className="bg-white">
               <ResponsiveContainer width="100%" height={300}>
                 <LineChart data={stats.dailyTrend}>
                   <CartesianGrid strokeDasharray="3 3" />
@@ -276,11 +276,11 @@ export default function Dashboard() {
           </Card>
 
           {/* Tipos de negocio */}
-          <Card className="bg-black">
-            <CardHeader className="bg-black">
+          <Card className="bg-white">
+            <CardHeader className="bg-white">
               <CardTitle>Tipos de Negocio</CardTitle>
             </CardHeader>
-            <CardContent className="bg-black">
+            <CardContent className="bg-white">
               <ResponsiveContainer width="100%" height={300}>
                 <PieChart>
                   <Pie
@@ -305,11 +305,11 @@ export default function Dashboard() {
         </div>
 
         {/* Cantidad de folletos */}
-        <Card className="bg-black">
-          <CardHeader className="bg-black">
+        <Card className="bg-white">
+          <CardHeader className="bg-white">
             <CardTitle>Cantidad de Folletos Solicitados</CardTitle>
           </CardHeader>
-          <CardContent className="bg-black">
+          <CardContent className="bg-white">
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={flyerQuantityData}>
                 <CartesianGrid strokeDasharray="3 3" />
