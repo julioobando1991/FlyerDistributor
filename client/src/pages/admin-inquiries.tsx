@@ -233,16 +233,16 @@ export default function AdminInquiries() {
         {/* Filtros avanzados manuales */}
         <form onSubmit={handleSearch} className="mb-6 bg-white p-4 rounded-lg shadow flex flex-wrap gap-4 items-end">
           <div>
-            <label className="block text-xs font-semibold mb-1">Nombre</label>
-            <input type="text" name="name" value={filters.name} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36" placeholder="Buscar nombre" />
+            <label className="block text-xs font-semibold mb-1 text-blue-900">Nombre</label>
+            <input type="text" name="name" value={filters.name} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36 bg-white border-blue-200 text-blue-900" placeholder="Buscar nombre" />
           </div>
           <div>
-            <label className="block text-xs font-semibold mb-1">Email</label>
-            <input type="text" name="email" value={filters.email} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36" placeholder="Buscar email" />
+            <label className="block text-xs font-semibold mb-1 text-blue-900">Email</label>
+            <input type="text" name="email" value={filters.email} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36 bg-white border-blue-200 text-blue-900" placeholder="Buscar email" />
           </div>
           <div>
-            <label className="block text-xs font-semibold mb-1">Tipo de Negocio</label>
-            <select name="businessType" value={filters.businessType} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36">
+            <label className="block text-xs font-semibold mb-1 text-blue-900">Tipo de Negocio</label>
+            <select name="businessType" value={filters.businessType} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36 bg-white border-blue-200 text-blue-900">
               <option value="">Todos</option>
               <option value="restaurante">Restaurante/Gastronomía</option>
               <option value="medico">Servicios Médicos</option>
@@ -253,8 +253,8 @@ export default function AdminInquiries() {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-semibold mb-1">Cantidad</label>
-            <select name="flyerQuantity" value={filters.flyerQuantity} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36">
+            <label className="block text-xs font-semibold mb-1 text-blue-900">Cantidad</label>
+            <select name="flyerQuantity" value={filters.flyerQuantity} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36 bg-white border-blue-200 text-blue-900">
               <option value="">Todas</option>
               <option value="500-1000">500 - 1,000</option>
               <option value="1000-2500">1,000 - 2,500</option>
@@ -263,24 +263,24 @@ export default function AdminInquiries() {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-semibold mb-1">Desde</label>
-            <input type="date" name="fromDate" value={filters.fromDate} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36" />
+            <label className="block text-xs font-semibold mb-1 text-blue-900">Desde</label>
+            <input type="date" name="fromDate" value={filters.fromDate} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36 bg-white border-blue-200 text-blue-900" />
           </div>
           <div>
-            <label className="block text-xs font-semibold mb-1">Hasta</label>
-            <input type="date" name="toDate" value={filters.toDate} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36" />
+            <label className="block text-xs font-semibold mb-1 text-blue-900">Hasta</label>
+            <input type="date" name="toDate" value={filters.toDate} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36 bg-white border-blue-200 text-blue-900" />
           </div>
           <div>
-            <label className="block text-xs font-semibold mb-1">Ordenar por</label>
-            <select name="orderBy" value={filters.orderBy} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36">
+            <label className="block text-xs font-semibold mb-1 text-blue-900">Ordenar por</label>
+            <select name="orderBy" value={filters.orderBy} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36 bg-white border-blue-200 text-blue-900">
               <option value="createdAt">Fecha</option>
               <option value="name">Nombre</option>
               <option value="email">Email</option>
             </select>
           </div>
           <div>
-            <label className="block text-xs font-semibold mb-1">Dirección</label>
-            <select name="orderDir" value={filters.orderDir} onChange={handleFilterChange} className="border rounded px-2 py-1 w-24">
+            <label className="block text-xs font-semibold mb-1 text-blue-900">Dirección</label>
+            <select name="orderDir" value={filters.orderDir} onChange={handleFilterChange} className="border rounded px-2 py-1 w-24 bg-white border-blue-200 text-blue-900">
               <option value="desc">Desc</option>
               <option value="asc">Asc</option>
             </select>
@@ -330,34 +330,34 @@ export default function AdminInquiries() {
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full border-collapse border border-gray-300">
+                <table className="w-full border-collapse border border-blue-200 bg-white">
                   <thead>
-                    <tr className="bg-gray-50">
-                      <th className="border border-gray-300 px-4 py-2 text-left">Fecha</th>
-                      <th className="border border-gray-300 px-4 py-2 text-left">Nombre</th>
-                      <th className="border border-gray-300 px-4 py-2 text-left">Email</th>
-                      <th className="border border-gray-300 px-4 py-2 text-left">Teléfono</th>
-                      <th className="border border-gray-300 px-4 py-2 text-left">Tipo de Negocio</th>
-                      <th className="border border-gray-300 px-4 py-2 text-left">Cantidad</th>
-                      <th className="border border-gray-300 px-4 py-2 text-left">Mensaje</th>
+                    <tr className="bg-white">
+                      <th className="border border-blue-200 px-4 py-2 text-left text-blue-900">Fecha</th>
+                      <th className="border border-blue-200 px-4 py-2 text-left text-blue-900">Nombre</th>
+                      <th className="border border-blue-200 px-4 py-2 text-left text-blue-900">Email</th>
+                      <th className="border border-blue-200 px-4 py-2 text-left text-blue-900">Teléfono</th>
+                      <th className="border border-blue-200 px-4 py-2 text-left text-blue-900">Tipo de Negocio</th>
+                      <th className="border border-blue-200 px-4 py-2 text-left text-blue-900">Cantidad</th>
+                      <th className="border border-blue-200 px-4 py-2 text-left text-blue-900">Mensaje</th>
                     </tr>
                   </thead>
                   <tbody>
                     {inquiries.map((inquiry) => (
                       <tr key={inquiry.id} className="hover:bg-gray-50">
-                        <td className="border border-gray-300 px-4 py-2">
+                        <td className="border border-blue-200 px-4 py-2">
                           {formatDate(inquiry.createdAt)}
                         </td>
-                        <td className="border border-gray-300 px-4 py-2">{inquiry.name}</td>
-                        <td className="border border-gray-300 px-4 py-2">{inquiry.email}</td>
-                        <td className="border border-gray-300 px-4 py-2">{inquiry.phone}</td>
-                        <td className="border border-gray-300 px-4 py-2">
+                        <td className="border border-blue-200 px-4 py-2">{inquiry.name}</td>
+                        <td className="border border-blue-200 px-4 py-2">{inquiry.email}</td>
+                        <td className="border border-blue-200 px-4 py-2">{inquiry.phone}</td>
+                        <td className="border border-blue-200 px-4 py-2">
                           <Badge variant="secondary">{inquiry.businessType}</Badge>
                         </td>
-                        <td className="border border-gray-300 px-4 py-2">
+                        <td className="border border-blue-200 px-4 py-2">
                           <Badge variant="outline">{inquiry.flyerQuantity}</Badge>
                         </td>
-                        <td className="border border-gray-300 px-4 py-2 max-w-xs truncate">
+                        <td className="border border-blue-200 px-4 py-2 max-w-xs truncate">
                           {inquiry.message}
                         </td>
                       </tr>

@@ -88,11 +88,11 @@ export default function AdminLogin() {
             FlyerDistributor
           </p>
         </div>
-        <Card>
-          <CardHeader>
+        <Card className="bg-white">
+          <CardHeader className="bg-white">
             <CardTitle className="text-center text-blue-900">Iniciar Sesión</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="bg-white">
             <form onSubmit={handleSubmit} className="space-y-6">
               <div>
                 <Label htmlFor="username" className="text-blue-900">Usuario</Label>
@@ -102,7 +102,7 @@ export default function AdminLogin() {
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   required
-                  className="mt-1 border-neutral-300 focus:border-blue-700 focus:ring-blue-700 text-blue-900"
+                  className="mt-1 border-blue-200 focus:border-blue-700 focus:ring-blue-700 text-blue-900 bg-white"
                 />
               </div>
               <div>
@@ -113,7 +113,7 @@ export default function AdminLogin() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  className="mt-1 border-neutral-300 focus:border-blue-700 focus:ring-blue-700 text-blue-900"
+                  className="mt-1 border-blue-200 focus:border-blue-700 focus:ring-blue-700 text-blue-900 bg-white"
                 />
               </div>
               <Button
