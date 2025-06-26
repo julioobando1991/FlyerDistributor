@@ -128,10 +128,10 @@ export default function AnalyticsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-blue-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-700 mx-auto"></div>
-          <p className="mt-4 text-blue-900">Cargando analítica...</p>
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Cargando analítica...</p>
         </div>
       </div>
     );
@@ -139,11 +139,11 @@ export default function AnalyticsPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-blue-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <h2 className="text-2xl font-bold text-red-600 mb-4">Error</h2>
-          <p className="text-blue-900 mb-4">{error}</p>
-          <Button onClick={() => window.location.href = '/admin'} className="bg-blue-700 hover:bg-blue-800 text-white">
+          <p className="text-gray-600 mb-4">{error}</p>
+          <Button onClick={() => window.location.href = '/admin'}>
             Volver al login
           </Button>
         </div>
@@ -190,24 +190,24 @@ export default function AnalyticsPage() {
 
   return (
     <TooltipProvider>
-      <div className="min-h-screen bg-blue-50">
+      <div className="min-h-screen bg-gray-50">
         {/* Header */}
-        <div className="bg-white shadow-sm border-b border-neutral-200">
+        <div className="bg-white shadow-sm border-b">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex justify-between items-center py-6">
               <div>
-                <h1 className="text-3xl font-bold text-blue-900">Analítica y Mapa de Calor</h1>
-                <p className="text-blue-900">Estadísticas de interacción y visitas</p>
+                <h1 className="text-3xl font-bold text-neutral">Analítica y Mapa de Calor</h1>
+                <p className="text-neutral">Estadísticas de interacción y visitas</p>
               </div>
               <div className="flex items-center space-x-4">
-                <Button variant="outline" onClick={() => window.location.href = '/admin/dashboard'} className="border-blue-700 text-blue-700">
+                <Button variant="outline" onClick={() => window.location.href = '/admin/dashboard'}>
                   Dashboard
                 </Button>
-                <Button variant="outline" onClick={() => window.location.href = '/admin/inquiries'} className="border-neutral-300 text-blue-900">
+                <Button variant="outline" onClick={() => window.location.href = '/admin/inquiries'}>
                   Ver Consultas
                 </Button>
                 {hasNewInquiry && (
-                  <span className="inline-block bg-red-600 text-white text-xs rounded-full px-2 py-0.5 animate-bounce">¡Nueva!</span>
+                  <span className="inline-block bg-red-500 text-white text-xs rounded-full px-2 py-0.5 animate-bounce">¡Nueva!</span>
                 )}
                 <Button variant="outline" onClick={async () => {
                   const token = localStorage.getItem('adminToken');
@@ -225,10 +225,10 @@ export default function AnalyticsPage() {
                   a.click();
                   a.remove();
                   window.URL.revokeObjectURL(url);
-                }} className="border-neutral-300 text-blue-900">
+                }}>
                   Exportar CSV
                 </Button>
-                <Button variant="destructive" onClick={handleLogout} className="bg-red-600 hover:bg-red-700 text-white">
+                <Button variant="destructive" onClick={handleLogout}>
                   Cerrar Sesión
                 </Button>
               </div>
@@ -243,7 +243,7 @@ export default function AnalyticsPage() {
             </CardHeader>
             <CardContent className="bg-white">
               {!analytics ? (
-                <div className="text-center text-blue-900">Cargando analítica...</div>
+                <div className="text-center text-gray-400">Cargando analítica...</div>
               ) : (
                 <div className="space-y-8">
                   {/* Visitas por página */}

@@ -165,8 +165,8 @@ export default function AdminInquiries() {
     return (
       <div className="min-h-screen bg-blue-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-700 mx-auto"></div>
-          <p className="mt-4 text-blue-900">Buscando...</p>
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600 mx-auto"></div>
+          <p className="mt-4 text-green-700">Buscando...</p>
         </div>
       </div>
     );
@@ -176,9 +176,9 @@ export default function AdminInquiries() {
     return (
       <div className="min-h-screen bg-blue-50 flex items-center justify-center">
         <div className="text-center">
-          <h2 className="text-2xl font-bold text-red-600 mb-4">Error</h2>
-          <p className="text-blue-900 mb-4">{error}</p>
-          <Button onClick={() => window.location.href = '/admin'} className="bg-blue-700 hover:bg-blue-800 text-white">
+          <h2 className="text-2xl font-bold text-yellow-700 mb-4">Error</h2>
+          <p className="text-green-700 mb-4">{error}</p>
+          <Button onClick={() => window.location.href = '/admin'} className="bg-blue-600 hover:bg-blue-700 text-white">
             Volver al login
           </Button>
         </div>
@@ -188,19 +188,19 @@ export default function AdminInquiries() {
 
   return (
     <div className="min-h-screen bg-blue-50">
-      <div className="bg-white shadow-sm border-b border-neutral-200">
+      <div className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-6">
             <div>
               <h1 className="text-3xl font-bold text-blue-900">Consultas de Contacto</h1>
-              <p className="text-blue-900">Gestión de consultas recibidas</p>
+              <p className="text-green-700">Gestión de consultas recibidas</p>
             </div>
             <div className="flex items-center space-x-4">
-              <Button variant="outline" onClick={() => window.location.href = '/admin/dashboard'} className="border-blue-700 text-blue-700">
+              <Button variant="outline" onClick={() => window.location.href = '/admin/dashboard'} className="border-blue-600 text-blue-700">
                 Dashboard
               </Button>
               {hasNewInquiry && (
-                <span className="inline-block bg-red-600 text-white text-xs rounded-full px-2 py-0.5 animate-bounce">¡Nueva!</span>
+                <span className="inline-block bg-red-500 text-white text-xs rounded-full px-2 py-0.5 animate-bounce">¡Nueva!</span>
               )}
               <Button variant="outline" onClick={async () => {
                 const token = localStorage.getItem('adminToken');
@@ -218,10 +218,10 @@ export default function AdminInquiries() {
                 a.click();
                 a.remove();
                 window.URL.revokeObjectURL(url);
-              }} className="border-neutral-300 text-blue-900">
+              }}>
                 Exportar CSV
               </Button>
-              <Button variant="destructive" onClick={handleLogout} className="bg-red-600 hover:bg-red-700 text-white">
+              <Button variant="destructive" onClick={handleLogout}>
                 Cerrar Sesión
               </Button>
             </div>
@@ -233,16 +233,16 @@ export default function AdminInquiries() {
         {/* Filtros avanzados manuales */}
         <form onSubmit={handleSearch} className="mb-6 bg-white p-4 rounded-lg shadow flex flex-wrap gap-4 items-end">
           <div>
-            <label className="block text-xs font-semibold mb-1 text-blue-900">Nombre</label>
-            <input type="text" name="name" value={filters.name} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36 bg-white border-blue-200 text-blue-900" placeholder="Buscar nombre" />
+            <label className="block text-xs font-semibold mb-1">Nombre</label>
+            <input type="text" name="name" value={filters.name} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36" placeholder="Buscar nombre" />
           </div>
           <div>
-            <label className="block text-xs font-semibold mb-1 text-blue-900">Email</label>
-            <input type="text" name="email" value={filters.email} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36 bg-white border-blue-200 text-blue-900" placeholder="Buscar email" />
+            <label className="block text-xs font-semibold mb-1">Email</label>
+            <input type="text" name="email" value={filters.email} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36" placeholder="Buscar email" />
           </div>
           <div>
-            <label className="block text-xs font-semibold mb-1 text-blue-900">Tipo de Negocio</label>
-            <select name="businessType" value={filters.businessType} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36 bg-white border-blue-200 text-blue-900">
+            <label className="block text-xs font-semibold mb-1">Tipo de Negocio</label>
+            <select name="businessType" value={filters.businessType} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36">
               <option value="">Todos</option>
               <option value="restaurante">Restaurante/Gastronomía</option>
               <option value="medico">Servicios Médicos</option>
@@ -253,8 +253,8 @@ export default function AdminInquiries() {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-semibold mb-1 text-blue-900">Cantidad</label>
-            <select name="flyerQuantity" value={filters.flyerQuantity} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36 bg-white border-blue-200 text-blue-900">
+            <label className="block text-xs font-semibold mb-1">Cantidad</label>
+            <select name="flyerQuantity" value={filters.flyerQuantity} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36">
               <option value="">Todas</option>
               <option value="500-1000">500 - 1,000</option>
               <option value="1000-2500">1,000 - 2,500</option>
@@ -263,24 +263,24 @@ export default function AdminInquiries() {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-semibold mb-1 text-blue-900">Desde</label>
-            <input type="date" name="fromDate" value={filters.fromDate} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36 bg-white border-blue-200 text-blue-900" />
+            <label className="block text-xs font-semibold mb-1">Desde</label>
+            <input type="date" name="fromDate" value={filters.fromDate} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36" />
           </div>
           <div>
-            <label className="block text-xs font-semibold mb-1 text-blue-900">Hasta</label>
-            <input type="date" name="toDate" value={filters.toDate} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36 bg-white border-blue-200 text-blue-900" />
+            <label className="block text-xs font-semibold mb-1">Hasta</label>
+            <input type="date" name="toDate" value={filters.toDate} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36" />
           </div>
           <div>
-            <label className="block text-xs font-semibold mb-1 text-blue-900">Ordenar por</label>
-            <select name="orderBy" value={filters.orderBy} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36 bg-white border-blue-200 text-blue-900">
+            <label className="block text-xs font-semibold mb-1">Ordenar por</label>
+            <select name="orderBy" value={filters.orderBy} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36">
               <option value="createdAt">Fecha</option>
               <option value="name">Nombre</option>
               <option value="email">Email</option>
             </select>
           </div>
           <div>
-            <label className="block text-xs font-semibold mb-1 text-blue-900">Dirección</label>
-            <select name="orderDir" value={filters.orderDir} onChange={handleFilterChange} className="border rounded px-2 py-1 w-24 bg-white border-blue-200 text-blue-900">
+            <label className="block text-xs font-semibold mb-1">Dirección</label>
+            <select name="orderDir" value={filters.orderDir} onChange={handleFilterChange} className="border rounded px-2 py-1 w-24">
               <option value="desc">Desc</option>
               <option value="asc">Asc</option>
             </select>
@@ -330,34 +330,34 @@ export default function AdminInquiries() {
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full border-collapse border border-blue-200 bg-white">
+                <table className="w-full border-collapse border border-gray-300">
                   <thead>
-                    <tr className="bg-white">
-                      <th className="border border-blue-200 px-4 py-2 text-left text-blue-900">Fecha</th>
-                      <th className="border border-blue-200 px-4 py-2 text-left text-blue-900">Nombre</th>
-                      <th className="border border-blue-200 px-4 py-2 text-left text-blue-900">Email</th>
-                      <th className="border border-blue-200 px-4 py-2 text-left text-blue-900">Teléfono</th>
-                      <th className="border border-blue-200 px-4 py-2 text-left text-blue-900">Tipo de Negocio</th>
-                      <th className="border border-blue-200 px-4 py-2 text-left text-blue-900">Cantidad</th>
-                      <th className="border border-blue-200 px-4 py-2 text-left text-blue-900">Mensaje</th>
+                    <tr className="bg-gray-50">
+                      <th className="border border-gray-300 px-4 py-2 text-left">Fecha</th>
+                      <th className="border border-gray-300 px-4 py-2 text-left">Nombre</th>
+                      <th className="border border-gray-300 px-4 py-2 text-left">Email</th>
+                      <th className="border border-gray-300 px-4 py-2 text-left">Teléfono</th>
+                      <th className="border border-gray-300 px-4 py-2 text-left">Tipo de Negocio</th>
+                      <th className="border border-gray-300 px-4 py-2 text-left">Cantidad</th>
+                      <th className="border border-gray-300 px-4 py-2 text-left">Mensaje</th>
                     </tr>
                   </thead>
                   <tbody>
                     {inquiries.map((inquiry) => (
                       <tr key={inquiry.id} className="hover:bg-gray-50">
-                        <td className="border border-blue-200 px-4 py-2">
+                        <td className="border border-gray-300 px-4 py-2">
                           {formatDate(inquiry.createdAt)}
                         </td>
-                        <td className="border border-blue-200 px-4 py-2">{inquiry.name}</td>
-                        <td className="border border-blue-200 px-4 py-2">{inquiry.email}</td>
-                        <td className="border border-blue-200 px-4 py-2">{inquiry.phone}</td>
-                        <td className="border border-blue-200 px-4 py-2">
+                        <td className="border border-gray-300 px-4 py-2">{inquiry.name}</td>
+                        <td className="border border-gray-300 px-4 py-2">{inquiry.email}</td>
+                        <td className="border border-gray-300 px-4 py-2">{inquiry.phone}</td>
+                        <td className="border border-gray-300 px-4 py-2">
                           <Badge variant="secondary">{inquiry.businessType}</Badge>
                         </td>
-                        <td className="border border-blue-200 px-4 py-2">
+                        <td className="border border-gray-300 px-4 py-2">
                           <Badge variant="outline">{inquiry.flyerQuantity}</Badge>
                         </td>
-                        <td className="border border-blue-200 px-4 py-2 max-w-xs truncate">
+                        <td className="border border-gray-300 px-4 py-2 max-w-xs truncate">
                           {inquiry.message}
                         </td>
                       </tr>
