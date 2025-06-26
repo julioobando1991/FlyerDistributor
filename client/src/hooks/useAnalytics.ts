@@ -16,12 +16,13 @@ function sendAnalyticsEvent(event: any) {
   });
 }
 
-export function useAnalytics() {
+export function useAnalytics(enabled: boolean) {
   const maxScroll = useRef(0);
   const startTime = useRef(Date.now());
   const lastPage = useRef(window.location.pathname);
 
   useEffect(() => {
+    if (!enabled) return;
     // Clicks
     const handleClick = (e: MouseEvent) => {
       const path = e.composedPath?.() || [];
@@ -105,5 +106,5 @@ export function useAnalytics() {
       window.removeEventListener("pagehide", handleUnload);
       window.history.pushState = origPush;
     };
-  }, []);
+  }, [enabled]);
 } 

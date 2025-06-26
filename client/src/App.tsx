@@ -48,9 +48,7 @@ function App() {
     }
   }, [cookiesAccepted]);
 
-  if (cookiesAccepted) {
-    useAnalytics();
-  }
+  useAnalytics(!!cookiesAccepted);
 
   return (
     <QueryClientProvider client={queryClient}>
