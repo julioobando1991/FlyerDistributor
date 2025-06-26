@@ -1,6 +1,7 @@
 import { Send } from "lucide-react";
 import { Dialog, DialogTrigger, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useState } from "react";
+import WhatsappButton from "@/components/whatsapp-button";
 
 export default function Footer() {
   const WHATSAPP_NUMBER = "+593984098213";
@@ -28,23 +29,26 @@ export default function Footer() {
     <footer className="bg-footer pt-16 pb-8 relative">
       {/* Banner de cookies neutro */}
       {showCookieBanner && (
-        <div className="fixed bottom-0 left-0 w-full bg-white border-t border-border shadow-lg z-50 flex flex-col md:flex-row items-center justify-between px-4 py-4 gap-4 text-neutral text-sm">
+        <div className="fixed bottom-0 left-0 w-full bg-neutral-light border-t border-border shadow-lg z-50 flex flex-col md:flex-row items-center justify-between px-4 py-4 gap-4 text-neutral-dark text-sm">
           <span>
             Usamos cookies para mejorar tu experiencia y analizar el tráfico. Puedes aceptar, rechazar o personalizar tus preferencias. Consulta nuestra <button className="underline" onClick={() => setOpenModal("cookies")}>Política de Cookies</button>.
           </span>
           <div className="flex gap-2">
-            <button className="px-4 py-2 rounded bg-neutral-light hover:bg-neutral transition" onClick={() => handleCookieConsent("rejected")}>Rechazar</button>
+            <button className="px-4 py-2 rounded bg-neutral hover:bg-neutral-dark text-white transition" onClick={() => handleCookieConsent("rejected")}>Rechazar</button>
             <button className="px-4 py-2 rounded bg-primary text-white hover:bg-primary-dark transition" onClick={() => handleCookieConsent("accepted")}>Aceptar</button>
             <button className="px-4 py-2 rounded border border-neutral hover:bg-neutral-light transition" onClick={() => setOpenModal("personalizar")}>Personalizar</button>
           </div>
         </div>
       )}
 
-      {/* Modales legales */}
+      {/* Botón de WhatsApp ajustado */}
+      <WhatsappButton style={showCookieBanner ? { bottom: 96 } : {}} />
+
+      {/* Modales legales con fondo sólido y texto claro */}
       <Dialog open={openModal === "privacidad"} onOpenChange={v => setOpenModal(v ? "privacidad" : null)}>
-        <DialogContent>
+        <DialogContent className="bg-card text-card-foreground">
           <DialogTitle>Política de Privacidad</DialogTitle>
-          <div className="max-h-[60vh] overflow-y-auto text-sm text-neutral">
+          <div className="max-h-[60vh] overflow-y-auto text-sm text-card-foreground">
             {/* Aquí va el texto legal adaptado a Publicitas */}
             <p><b>Responsable:</b> Publicitas. Email: jobbyjc@gmail.com</p>
             <p>Recopilamos datos personales solo para responder a tus consultas y mejorar tu experiencia. No compartimos tus datos con terceros salvo obligación legal. Puedes ejercer tus derechos de acceso, rectificación y supresión escribiéndonos.</p>
@@ -53,18 +57,18 @@ export default function Footer() {
         </DialogContent>
       </Dialog>
       <Dialog open={openModal === "terminos"} onOpenChange={v => setOpenModal(v ? "terminos" : null)}>
-        <DialogContent>
+        <DialogContent className="bg-card text-card-foreground">
           <DialogTitle>Términos y Condiciones</DialogTitle>
-          <div className="max-h-[60vh] overflow-y-auto text-sm text-neutral">
+          <div className="max-h-[60vh] overflow-y-auto text-sm text-card-foreground">
             <p>El uso de este sitio implica la aceptación de estos términos. Publicitas ofrece servicios de distribución de folletos en Ecuador. La información proporcionada es orientativa y puede cambiar sin previo aviso. No nos responsabilizamos por el uso indebido del sitio.</p>
             <p>El usuario se compromete a proporcionar información veraz y a no utilizar el sitio para fines ilícitos.</p>
           </div>
         </DialogContent>
       </Dialog>
       <Dialog open={openModal === "cookies"} onOpenChange={v => setOpenModal(v ? "cookies" : null)}>
-        <DialogContent>
+        <DialogContent className="bg-card text-card-foreground">
           <DialogTitle>Política de Cookies</DialogTitle>
-          <div className="max-h-[60vh] overflow-y-auto text-sm text-neutral">
+          <div className="max-h-[60vh] overflow-y-auto text-sm text-card-foreground">
             <p>Este sitio utiliza cookies propias y de terceros para mejorar la experiencia de usuario y analizar el tráfico. Puedes aceptar, rechazar o personalizar el uso de cookies no esenciales.</p>
             <ul className="list-disc pl-5">
               <li><b>Cookies esenciales:</b> necesarias para el funcionamiento del sitio.</li>
@@ -76,9 +80,9 @@ export default function Footer() {
         </DialogContent>
       </Dialog>
       <Dialog open={openModal === "personalizar"} onOpenChange={v => setOpenModal(v ? "personalizar" : null)}>
-        <DialogContent>
+        <DialogContent className="bg-card text-card-foreground">
           <DialogTitle>Preferencias de Cookies</DialogTitle>
-          <div className="max-h-[60vh] overflow-y-auto text-sm text-neutral space-y-2">
+          <div className="max-h-[60vh] overflow-y-auto text-sm text-card-foreground space-y-2">
             <div>
               <input type="checkbox" checked disabled className="mr-2" />
               <b>Cookies esenciales</b> (siempre activas)

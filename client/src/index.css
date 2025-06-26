@@ -3,34 +3,34 @@
 @tailwind utilities;
 
 :root {
-  --background: linear-gradient(135deg, #1A1A40 0%, #90D5FF 100%);
-  --background-solid: #1A1A40;
-  --foreground: #1A1A40;
-  --muted: #F8FAFC;
-  --muted-foreground: #6B7280;
-  --popover: #fff;
-  --popover-foreground: #1A1A40;
-  --card: #fff;
-  --card-foreground: #1A1A40;
-  --border: #E5E7EB;
-  --input: #E5E7EB;
-  --primary: #2563EB;
-  --primary-foreground: #fff;
-  --primary-dark: #1d4ed8;
-  --secondary: #fff;
-  --secondary-foreground: #2563EB;
-  --accent: #22C55E;
-  --accent-foreground: #fff;
-  --success: #22C55E;
-  --success-foreground: #fff;
-  --destructive: #ef4444;
-  --destructive-foreground: #fff;
-  --ring: #2563eb;
+  --background: #23272f;
+  --background-solid: #18181b;
+  --foreground: #f4f4f5;
+  --muted: #2d323b;
+  --muted-foreground: #a1a1aa;
+  --popover: #23272f;
+  --popover-foreground: #f4f4f5;
+  --card: #23272f;
+  --card-foreground: #f4f4f5;
+  --border: #353945;
+  --input: #353945;
+  --primary: #444851;
+  --primary-foreground: #f4f4f5;
+  --primary-dark: #353945;
+  --secondary: #353945;
+  --secondary-foreground: #f4f4f5;
+  --accent: #353945;
+  --accent-foreground: #f4f4f5;
+  --success: #353945;
+  --success-foreground: #f4f4f5;
+  --destructive: #7f1d1d;
+  --destructive-foreground: #f4f4f5;
+  --ring: #444851;
   --radius: 0.75rem;
-  --neutral-light: #F8FAFC;
-  --neutral: #6B7280;
-  --neutral-dark: #1A1A40;
-  --shadow: 0 2px 8px 0 rgba(16,30,54,0.06);
+  --neutral-light: #353945;
+  --neutral: #a1a1aa;
+  --neutral-dark: #18181b;
+  --shadow: 0 2px 8px 0 rgba(16,30,54,0.12);
 }
 
 @layer base {
@@ -48,22 +48,22 @@
 
 @layer utilities {
   .bg-gradient-main {
-    background: linear-gradient(135deg, #1A1A40 0%, #90D5FF 100%);
+    background: var(--background);
   }
   .bg-header {
-    background: #1A1A40;
+    background: #18181b;
   }
   .bg-footer {
-    background: #1A1A40;
+    background: #18181b;
   }
   .bg-card {
-    background: #fff;
+    background: #23272f;
   }
   .text-main {
-    color: #1A1A40;
+    color: #f4f4f5;
   }
   .text-secondary {
-    color: #6B7280;
+    color: #a1a1aa;
   }
   .shadow-card {
     box-shadow: var(--shadow);

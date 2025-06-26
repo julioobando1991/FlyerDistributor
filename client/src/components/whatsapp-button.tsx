@@ -6,7 +6,7 @@ const WHATSAPP_MESSAGE = encodeURIComponent(
 );
 const WHATSAPP_LINK = `https://wa.me/${WHATSAPP_NUMBER.replace(/[^\d]/g, "")}?text=${WHATSAPP_MESSAGE}`;
 
-export const WhatsappButton: React.FC = () => (
+export const WhatsappButton: React.FC<{ style?: React.CSSProperties }> = ({ style }) => (
   <a
     href={WHATSAPP_LINK}
     target="_blank"
@@ -25,7 +25,8 @@ export const WhatsappButton: React.FC = () => (
       alignItems: "center",
       justifyContent: "center",
       boxShadow: "0 2px 8px rgba(0,0,0,0.2)",
-      transition: "box-shadow 0.2s",
+      transition: "box-shadow 0.2s, bottom 0.3s cubic-bezier(.4,2,.6,1)",
+      ...style,
     }}
   >
     <svg
