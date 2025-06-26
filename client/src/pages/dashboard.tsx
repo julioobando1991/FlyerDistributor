@@ -280,7 +280,7 @@ export default function Dashboard() {
             <CardHeader className="bg-white">
               <CardTitle>Tipos de Negocio</CardTitle>
             </CardHeader>
-            <CardContent className="bg-black">
+            <CardContent className="bg-white">
               <ResponsiveContainer width="100%" height={300}>
                 <PieChart>
                   <Pie
@@ -305,11 +305,11 @@ export default function Dashboard() {
         </div>
 
         {/* Cantidad de folletos */}
-        <Card className="bg-white">
+        <Card className="bg-black">
           <CardHeader className="bg-white">
             <CardTitle>Cantidad de Folletos Solicitados</CardTitle>
           </CardHeader>
-          <CardContent className="bg-black">
+          <CardContent className="bg-white">
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={flyerQuantityData}>
                 <CartesianGrid strokeDasharray="3 3" />
