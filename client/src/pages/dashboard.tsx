@@ -280,7 +280,7 @@ export default function Dashboard() {
             <CardHeader className="bg-white">
               <CardTitle>Tipos de Negocio</CardTitle>
             </CardHeader>
-            <CardContent className="bg-white">
+            <CardContent className="bg-black">
               <ResponsiveContainer width="100%" height={300}>
                 <PieChart>
                   <Pie
