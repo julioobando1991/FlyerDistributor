@@ -262,7 +262,7 @@ export default function AnalyticsPage() {
 
                   {/* Tiempo promedio en página */}
                   <div>
-                    <h3 className="font-semibold mb-2 text-black">Tiempo Promedio en Página <span className="text-xs text-gray-500">(segundos)</span></h3>
+                    <h3 className="font-semibold mb-2 text-black">Tiempo Promedio en Página <span className="text-xs text-black">(segundos)</span></h3>
                     <ResponsiveContainer width="100%" height={220}>
                       <BarChart data={analytics.times.map((t: any) => ({ ...t, page: PAGE_LABELS[t.page] || t.page, avgDuration: t.avgDuration / 1000 }))}>
                         <CartesianGrid strokeDasharray="3 3" />
@@ -287,7 +287,7 @@ export default function AnalyticsPage() {
                         <Bar dataKey="avgScrollPercent" fill="#8884d8" name="Promedio (%)" />
                       </BarChart>
                     </ResponsiveContainer>
-                    <div className="text-xs text-gray-500 mt-2">* Amarillo: promedio en píxeles, Azul: promedio en porcentaje de scroll visto.</div>
+                    <div className="text-xs text-black mt-2">* Amarillo: promedio en píxeles, Azul: promedio en porcentaje de scroll visto.</div>
                   </div>
 
                   {/* Heatmap de clicks por selector */}
@@ -324,7 +324,7 @@ export default function AnalyticsPage() {
                         </tbody>
                       </table>
                     </div>
-                    <div className="text-xs text-gray-500 mt-2">* Color más intenso = más clicks. Pasa el mouse para ver el selector completo.</div>
+                    <div className="text-xs text-black mt-2">* Color más intenso = más clicks. Pasa el mouse para ver el selector completo.</div>
                   </div>
 
                   {/* Mapa de calor geográfico */}
@@ -381,12 +381,12 @@ export default function AnalyticsPage() {
                             <span className="text-black">Pocas visitas</span>
                           </div>
                         </div>
-                        <div className="mt-2 pt-2 border-t text-gray-500">
+                        <div className="mt-2 pt-2 border-t text-black">
                           Tamaño = Cantidad de visitas
                         </div>
                       </div>
                     </div>
-                    <div className="text-xs text-gray-500 mt-2">* Solo se muestran visitas públicas (no admin) con geolocalización. Los puntos cercanos se agrupan automáticamente.</div>
+                    <div className="text-xs text-black mt-2">* Solo se muestran visitas públicas (no admin) con geolocalización. Los puntos cercanos se agrupan automáticamente.</div>
                     
                     {/* Tabla de estadísticas geográficas */}
                     {hasGeo && (
@@ -411,7 +411,7 @@ export default function AnalyticsPage() {
                                   <tr key={idx} className="hover:bg-blue-50">
                                     <td className="border border-gray-300 px-2 py-1">
                                       <div className="font-medium text-black">{point.city}</div>
-                                      <div className="text-gray-500">{point.country}</div>
+                                      <div className="text-black">{point.country}</div>
                                     </td>
                                     <td className="border border-gray-300 px-2 py-1 text-center font-bold text-black">
                                       {point.visits}

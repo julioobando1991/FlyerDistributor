@@ -315,16 +315,16 @@ export default function AdminInquiries() {
             {searching ? (
               <div className="text-center py-8">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
-                <p className="text-gray-600">Buscando consultas...</p>
+                <p className="text-black">Buscando consultas...</p>
               </div>
             ) : inquiries.length === 0 && hasSearched ? (
               <div className="text-center py-8">
-                <p className="text-gray-500 mb-2">No se encontraron consultas con los filtros aplicados.</p>
-                <p className="text-sm text-gray-400">Intenta ajustar los criterios de búsqueda.</p>
+                <p className="text-black mb-2">No se encontraron consultas con los filtros aplicados.</p>
+                <p className="text-sm text-black">Intenta ajustar los criterios de búsqueda.</p>
               </div>
             ) : inquiries.length === 0 && !hasSearched ? (
               <div className="text-center py-8">
-                <p className="text-gray-500">No hay consultas registradas.</p>
+                <p className="text-black">No hay consultas registradas.</p>
               </div>
             ) : (
               <div className="overflow-x-auto">
