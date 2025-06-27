@@ -1,0 +1,74 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #23272f;
+  --background-solid: #18181b;
+  --foreground: #f4f4f5;
+  --muted: #2d323b;
+  --muted-foreground: #a1a1aa;
+  --popover: #23272f;
+  --popover-foreground: #f4f4f5;
+  --card: #23272f;
+  --card-foreground: #f4f4f5;
+  --border: #353945;
+  --input: #353945;
+  --primary: #444851;
+  --primary-foreground: #f4f4f5;
+  --primary-dark: #353945;
+  --secondary: #353945;
+  --secondary-foreground: #f4f4f5;
+  --accent: #353945;
+  --accent-foreground: #f4f4f5;
+  --success: #353945;
+  --success-foreground: #f4f4f5;
+  --destructive: #7f1d1d;
+  --destructive-foreground: #f4f4f5;
+  --ring: #444851;
+  --radius: 0.75rem;
+  --neutral-light: #353945;
+  --neutral: #a1a1aa;
+  --neutral-dark: #18181b;
+  --shadow: 0 2px 8px 0 rgba(16,30,54,0.12);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    background: var(--background);
+    color: var(--foreground);
+    min-height: 100vh;
+  }
+}
+
+@layer utilities {
+  .bg-gradient-main {
+    background: var(--background);
+  }
+  .bg-header {
+    background: #18181b;
+  }
+  .bg-footer {
+    background: #18181b;
+  }
+  .bg-card {
+    background: #23272f;
+  }
+  .text-main {
+    color: #f4f4f5;
+  }
+  .text-secondary {
+    color: #a1a1aa;
+  }
+  .shadow-card {
+    box-shadow: var(--shadow);
+  }
+  .rounded-xl {
+    border-radius: var(--radius);
+  }
+}

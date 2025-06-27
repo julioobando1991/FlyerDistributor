@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://publicitas.ec/sitemap.xml 
