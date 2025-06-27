@@ -196,7 +196,7 @@ export default function AdminInquiries() {
               <p className="text-black">Gestión de consultas recibidas</p>
             </div>
             <div className="flex items-center space-x-4">
-              <Button variant="outline" onClick={() => window.location.href = '/admin/dashboard'} className="border-blue-600 text-blue-700">
+              <Button variant="outline" onClick={() => window.location.href = '/admin/dashboard'} className="bg-blue-100 hover:bg-blue-200 text-blue-800 border-none">
                 Dashboard
               </Button>
               {hasNewInquiry && (
@@ -218,7 +218,7 @@ export default function AdminInquiries() {
                 a.click();
                 a.remove();
                 window.URL.revokeObjectURL(url);
-              }}>
+              }} className="bg-blue-100 hover:bg-blue-200 text-blue-800 border-none">
                 Exportar CSV
               </Button>
               <Button variant="destructive" onClick={handleLogout}>
@@ -234,15 +234,15 @@ export default function AdminInquiries() {
         <form onSubmit={handleSearch} className="mb-6 bg-white p-4 rounded-lg shadow flex flex-wrap gap-4 items-end">
           <div>
             <label className="block text-xs font-semibold mb-1 text-black">Nombre</label>
-            <input type="text" name="name" value={filters.name} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36" placeholder="Buscar nombre" />
+            <input type="text" name="name" value={filters.name} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36 text-black placeholder:text-black" placeholder="Buscar nombre" />
           </div>
           <div>
             <label className="block text-xs font-semibold mb-1 text-black">Email</label>
-            <input type="text" name="email" value={filters.email} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36" placeholder="Buscar email" />
+            <input type="text" name="email" value={filters.email} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36 text-black placeholder:text-black" placeholder="Buscar email" />
           </div>
           <div>
             <label className="block text-xs font-semibold mb-1 text-black">Tipo de Negocio</label>
-            <select name="businessType" value={filters.businessType} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36">
+            <select name="businessType" value={filters.businessType} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36 text-black">
               <option value="">Todos</option>
               <option value="restaurante">Restaurante/Gastronomía</option>
               <option value="medico">Servicios Médicos</option>
@@ -254,7 +254,7 @@ export default function AdminInquiries() {
           </div>
           <div>
             <label className="block text-xs font-semibold mb-1 text-black">Cantidad</label>
-            <select name="flyerQuantity" value={filters.flyerQuantity} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36">
+            <select name="flyerQuantity" value={filters.flyerQuantity} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36 text-black">
               <option value="">Todas</option>
               <option value="500-1000">500 - 1,000</option>
               <option value="1000-2500">1,000 - 2,500</option>
@@ -264,15 +264,15 @@ export default function AdminInquiries() {
           </div>
           <div>
             <label className="block text-xs font-semibold mb-1 text-black">Desde</label>
-            <input type="date" name="fromDate" value={filters.fromDate} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36" />
+            <input type="date" name="fromDate" value={filters.fromDate} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36 text-black placeholder:text-black" />
           </div>
           <div>
             <label className="block text-xs font-semibold mb-1 text-black">Hasta</label>
-            <input type="date" name="toDate" value={filters.toDate} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36" />
+            <input type="date" name="toDate" value={filters.toDate} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36 text-black placeholder:text-black" />
           </div>
           <div>
             <label className="block text-xs font-semibold mb-1 text-black">Ordenar por</label>
-            <select name="orderBy" value={filters.orderBy} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36">
+            <select name="orderBy" value={filters.orderBy} onChange={handleFilterChange} className="border rounded px-2 py-1 w-36 text-black">
               <option value="createdAt">Fecha</option>
               <option value="name">Nombre</option>
               <option value="email">Email</option>
@@ -280,7 +280,7 @@ export default function AdminInquiries() {
           </div>
           <div>
             <label className="block text-xs font-semibold mb-1 text-black">Dirección</label>
-            <select name="orderDir" value={filters.orderDir} onChange={handleFilterChange} className="border rounded px-2 py-1 w-24">
+            <select name="orderDir" value={filters.orderDir} onChange={handleFilterChange} className="border rounded px-2 py-1 w-24 text-black">
               <option value="desc">Desc</option>
               <option value="asc">Asc</option>
             </select>

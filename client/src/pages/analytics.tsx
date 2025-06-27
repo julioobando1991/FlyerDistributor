@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
@@ -56,6 +56,63 @@ export default function AnalyticsPage() {
   const [error, setError] = useState<string | null>(null);
   const [lastInquiryId, setLastInquiryId] = useState<string | null>(null);
   const [hasNewInquiry, setHasNewInquiry] = useState(false);
+
+  // Estado para filtros y paginación de la tabla de clicks
+  const [clicksPage, setClicksPage] = useState(1);
+  const [clicksPerPage] = useState(20);
+  const [filterPage, setFilterPage] = useState('');
+  const [filterType, setFilterType] = useState('');
+  const [filterSelector, setFilterSelector] = useState('');
+  const [filterFromDate, setFilterFromDate] = useState('');
+  const [filterToDate, setFilterToDate] = useState('');
+  const [filterMinClicks, setFilterMinClicks] = useState('');
+  const [filterMaxClicks, setFilterMaxClicks] = useState('');
+
+  // Opciones únicas para filtros
+  const pageOptions = useMemo(() => {
+    if (!analytics) return [];
+    return Array.from(new Set(analytics.clicks.map((row: any) => row.page)));
+  }, [analytics]);
+  const typeOptions = useMemo(() => {
+    if (!analytics) return [];
+    return Array.from(new Set(analytics.clicks.map((row: any) => getElementType(row.selector))));
+  }, [analytics]);
+
+  // Filtrado de clicks
+  const filteredClicks = useMemo(() => {
+    if (!analytics) return [];
+    return analytics.clicks.filter((row: any) => {
+      const matchesPage = filterPage ? row.page === filterPage : true;
+      const matchesType = filterType ? getElementType(row.selector) === filterType : true;
+      const matchesSelector = filterSelector ? row.selector.toLowerCase().includes(filterSelector.toLowerCase()) : true;
+      // Filtro por fecha
+      let matchesFromDate = true;
+      let matchesToDate = true;
+      if (filterFromDate && row.date) {
+        matchesFromDate = new Date(row.date) >= new Date(filterFromDate);
+      }
+      if (filterToDate && row.date) {
+        matchesToDate = new Date(row.date) <= new Date(filterToDate);
+      }
+      // Filtro por cantidad de clicks
+      let matchesMinClicks = true;
+      let matchesMaxClicks = true;
+      if (filterMinClicks) {
+        matchesMinClicks = row.count >= parseInt(filterMinClicks, 10);
+      }
+      if (filterMaxClicks) {
+        matchesMaxClicks = row.count <= parseInt(filterMaxClicks, 10);
+      }
+      return matchesPage && matchesType && matchesSelector && matchesFromDate && matchesToDate && matchesMinClicks && matchesMaxClicks;
+    });
+  }, [analytics, filterPage, filterType, filterSelector, filterFromDate, filterToDate, filterMinClicks, filterMaxClicks]);
+
+  // Paginación
+  const totalPages = Math.ceil(filteredClicks.length / clicksPerPage) || 1;
+  const paginatedClicks = useMemo(() => {
+    const start = (clicksPage - 1) * clicksPerPage;
+    return filteredClicks.slice(start, start + clicksPerPage);
+  }, [filteredClicks, clicksPage, clicksPerPage]);
 
   useEffect(() => {
     fetchAnalytics();
@@ -293,7 +350,48 @@ export default function AnalyticsPage() {
                   {/* Heatmap de clicks por selector */}
                   <div>
                     <h3 className="font-semibold mb-2 text-black">Mapa de Calor de Clicks (por elemento y página)</h3>
-                    <div className="overflow-x-auto">
+                    {/* Filtros */}
+                    <div className="flex flex-wrap gap-2 mb-2 items-end">
+                      <div>
+                        <label className="block text-xs font-semibold mb-1 text-black">Página</label>
+                        <select value={filterPage} onChange={e => { setFilterPage(e.target.value); setClicksPage(1); }} className="border rounded px-2 py-1 text-black">
+                          <option value="">Todas</option>
+                          {pageOptions.map((p) => (
+                            <option key={p as string} value={p as string}>{PAGE_LABELS[p as string] || p as string}</option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold mb-1 text-black">Tipo</label>
+                        <select value={filterType} onChange={e => { setFilterType(e.target.value); setClicksPage(1); }} className="border rounded px-2 py-1 text-black">
+                          <option value="">Todos</option>
+                          {typeOptions.map((t) => (
+                            <option key={t as string} value={t as string}>{t as string}</option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold mb-1 text-black">Selector</label>
+                        <input type="text" value={filterSelector} onChange={e => { setFilterSelector(e.target.value); setClicksPage(1); }} className="border rounded px-2 py-1 text-black placeholder:text-black" placeholder="Buscar selector..." />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold mb-1 text-black">Desde</label>
+                        <input type="date" value={filterFromDate} onChange={e => { setFilterFromDate(e.target.value); setClicksPage(1); }} className="border rounded px-2 py-1 text-black placeholder:text-black" />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold mb-1 text-black">Hasta</label>
+                        <input type="date" value={filterToDate} onChange={e => { setFilterToDate(e.target.value); setClicksPage(1); }} className="border rounded px-2 py-1 text-black placeholder:text-black" />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold mb-1 text-black">Clicks mín.</label>
+                        <input type="number" min="0" value={filterMinClicks} onChange={e => { setFilterMinClicks(e.target.value); setClicksPage(1); }} className="border rounded px-2 py-1 text-black placeholder:text-black w-20" placeholder="0" />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold mb-1 text-black">Clicks máx.</label>
+                        <input type="number" min="0" value={filterMaxClicks} onChange={e => { setFilterMaxClicks(e.target.value); setClicksPage(1); }} className="border rounded px-2 py-1 text-black placeholder:text-black w-20" placeholder="" />
+                      </div>
+                    </div>
+                    <div className="overflow-x-auto max-h-[400px] overflow-y-auto border rounded-lg">
                       <table className="min-w-full border text-xs">
                         <thead>
                           <tr className="bg-blue-50">
@@ -304,7 +402,7 @@ export default function AnalyticsPage() {
                           </tr>
                         </thead>
                         <tbody>
-                          {analytics.clicks.map((row: any, i: number) => (
+                          {paginatedClicks.map((row: any, i: number) => (
                             <tr key={i} style={{ background: getHeatColor(row.count, maxClicks) }}>
                               <td className="border px-2 py-1 text-black">{PAGE_LABELS[row.page] || row.page}</td>
                               <td className="border px-2 py-1 font-mono truncate max-w-xs text-black">
@@ -321,8 +419,19 @@ export default function AnalyticsPage() {
                               <td className="border px-2 py-1 text-center font-bold text-black">{row.count}</td>
                             </tr>
                           ))}
+                          {paginatedClicks.length === 0 && (
+                            <tr><td colSpan={4} className="text-center text-black py-4">No hay resultados.</td></tr>
+                          )}
                         </tbody>
                       </table>
+                    </div>
+                    {/* Paginación */}
+                    <div className="flex justify-between items-center mt-2">
+                      <span className="text-xs text-black">Página {clicksPage} de {totalPages}</span>
+                      <div className="flex gap-2">
+                        <button onClick={() => setClicksPage(p => Math.max(1, p - 1))} disabled={clicksPage === 1} className="px-2 py-1 rounded bg-blue-100 text-blue-800 disabled:opacity-50">Anterior</button>
+                        <button onClick={() => setClicksPage(p => Math.min(totalPages, p + 1))} disabled={clicksPage === totalPages} className="px-2 py-1 rounded bg-blue-100 text-blue-800 disabled:opacity-50">Siguiente</button>
+                      </div>
                     </div>
                     <div className="text-xs text-black mt-2">* Color más intenso = más clicks. Pasa el mouse para ver el selector completo.</div>
                   </div>
@@ -332,20 +441,20 @@ export default function AnalyticsPage() {
                     <h3 className="font-semibold mb-2 text-black">Mapa de Calor Geográfico</h3>
                     <div className="relative">
                       <div className="w-full h-[400px] rounded-2xl overflow-hidden shadow">
-                        <MapContainer center={[-1.8312, -78.1834]} zoom={6} style={{ height: '100%', width: '100%' }} scrollWheelZoom={true}>
+                        <MapContainer center={[-1.8312, -78.1834] as any} zoom={6} style={{ height: '100%', width: '100%' }} scrollWheelZoom={true}>
                           <TileLayer
                             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                            attribution="&copy; <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors"
+                            attribution={"&copy; <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors" as any}
                           />
                           <MarkerClusterGroup>
                             {geoPoints.map((point: any, idx: number) => (
                               <CircleMarker
                                 key={idx}
-                                center={[point.lat, point.lon]}
-                                radius={getMarkerSize(point.visits || 1)}
+                                center={[point.lat, point.lon] as any}
+                                radius={getMarkerSize(point.visits || 1) as any}
                                 pathOptions={{ color: getMarkerColor(point.visits || 1), fillColor: getMarkerColor(point.visits || 1), fillOpacity: 0.5 }}
                               >
-                                <LeafletTooltip direction="top" offset={[0, -10]} opacity={1} permanent>
+                                <LeafletTooltip direction={"top" as any} offset={[0, -10] as any} opacity={1} permanent>
                                   <div className="text-xs">
                                     <div className="font-bold text-black">{point.city}, {point.country}</div>
                                     <div>Visitas: {point.visits}</div>
@@ -359,9 +468,8 @@ export default function AnalyticsPage() {
                           </MarkerClusterGroup>
                         </MapContainer>
                       </div>
-                      
                       {/* Leyenda del mapa */}
-                      <div className="absolute top-4 right-4 bg-white p-3 rounded-lg shadow-lg text-xs">
+                      <div className="absolute top-4 right-4 bg-white p-3 rounded-lg shadow-lg text-xs z-50">
                         <div className="font-semibold mb-2 text-black">Leyenda</div>
                         <div className="space-y-1">
                           <div className="flex items-center">
