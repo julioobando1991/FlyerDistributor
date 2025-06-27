@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
+// import { BarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from 'recharts';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../components/ui/tooltip';
 // import { MapContainer, TileLayer, useMap, CircleMarker, Tooltip as LeafletTooltip } from 'react-leaflet';
 // import 'leaflet/dist/leaflet.css';
@@ -63,49 +63,21 @@ export default function AnalyticsPage() {
   const [filterPage, setFilterPage] = useState('');
   const [filterType, setFilterType] = useState('');
   const [filterSelector, setFilterSelector] = useState('');
-  const [filterFromDate, setFilterFromDate] = useState('');
-  const [filterToDate, setFilterToDate] = useState('');
-  const [filterMinClicks, setFilterMinClicks] = useState('');
-  const [filterMaxClicks, setFilterMaxClicks] = useState('');
 
-  // Opciones únicas para filtros
-  const pageOptions = useMemo(() => {
-    if (!analytics) return [];
-    return Array.from(new Set(analytics.clicks.map((row: any) => row.page)));
-  }, [analytics]);
-  const typeOptions = useMemo(() => {
-    if (!analytics) return [];
-    return Array.from(new Set(analytics.clicks.map((row: any) => getElementType(row.selector))));
-  }, [analytics]);
+  // Opciones únicas para filtros (simplificado)
+  const pageOptions = analytics ? Array.from(new Set(analytics.clicks.map((row: any) => row.page))) : [];
+  const typeOptions = analytics ? Array.from(new Set(analytics.clicks.map((row: any) => getElementType(row.selector)))) : [];
 
-  // Filtrado de clicks
+  // Filtrado de clicks simplificado
   const filteredClicks = useMemo(() => {
     if (!analytics) return [];
     return analytics.clicks.filter((row: any) => {
       const matchesPage = filterPage ? row.page === filterPage : true;
       const matchesType = filterType ? getElementType(row.selector) === filterType : true;
       const matchesSelector = filterSelector ? row.selector.toLowerCase().includes(filterSelector.toLowerCase()) : true;
-      // Filtro por fecha
-      let matchesFromDate = true;
-      let matchesToDate = true;
-      if (filterFromDate && row.date) {
-        matchesFromDate = new Date(row.date) >= new Date(filterFromDate);
-      }
-      if (filterToDate && row.date) {
-        matchesToDate = new Date(row.date) <= new Date(filterToDate);
-      }
-      // Filtro por cantidad de clicks
-      let matchesMinClicks = true;
-      let matchesMaxClicks = true;
-      if (filterMinClicks) {
-        matchesMinClicks = row.count >= parseInt(filterMinClicks, 10);
-      }
-      if (filterMaxClicks) {
-        matchesMaxClicks = row.count <= parseInt(filterMaxClicks, 10);
-      }
-      return matchesPage && matchesType && matchesSelector && matchesFromDate && matchesToDate && matchesMinClicks && matchesMaxClicks;
+      return matchesPage && matchesType && matchesSelector;
     });
-  }, [analytics, filterPage, filterType, filterSelector, filterFromDate, filterToDate, filterMinClicks, filterMaxClicks]);
+  }, [analytics, filterPage, filterType, filterSelector]);
 
   // Paginación
   const totalPages = Math.ceil(filteredClicks.length / clicksPerPage) || 1;
@@ -208,8 +180,8 @@ export default function AnalyticsPage() {
     );
   }
 
-  // Para heatmap: obtener el máximo de clicks
-  const maxClicks = analytics && analytics.clicks.length > 0 ? Math.max(...analytics.clicks.map((r: any) => r.count)) : 0;
+  // Para heatmap: obtener el máximo de clicks (simplificado)
+  const maxClicks = analytics?.clicks?.length > 0 ? Math.max(...analytics.clicks.map((r: any) => r.count)) : 0;
 
   // Mapa de calor geográfico: puntos
   const geoPoints = analytics?.geoPoints || [];
@@ -303,94 +275,50 @@ export default function AnalyticsPage() {
                 <div className="text-center text-black">Cargando analítica...</div>
               ) : (
                 <div className="space-y-8">
-                  {/* Visitas por página */}
-                  <div>
+                  {/* Visitas por página - Temporalmente deshabilitado */}
+                  {/* <div>
                     <h3 className="font-semibold mb-2 text-black">Visitas por Página</h3>
                     <ResponsiveContainer width="100%" height={220}>
                       <BarChart data={analytics.pageviews.map((p: any) => ({ ...p, page: PAGE_LABELS[p.page] || p.page }))}>
                         <CartesianGrid strokeDasharray="3 3" />
                         <XAxis dataKey="page" />
                         <YAxis allowDecimals={false} />
-                        <RechartsTooltip />
                         <Bar dataKey="count" fill="#8884d8" />
                       </BarChart>
                     </ResponsiveContainer>
-                  </div>
+                  </div> */}
 
-                  {/* Tiempo promedio en página */}
-                  <div>
+                  {/* Tiempo promedio en página - Temporalmente deshabilitado */}
+                  {/* <div>
                     <h3 className="font-semibold mb-2 text-black">Tiempo Promedio en Página <span className="text-xs text-black">(segundos)</span></h3>
                     <ResponsiveContainer width="100%" height={220}>
                       <BarChart data={analytics.times.map((t: any) => ({ ...t, page: PAGE_LABELS[t.page] || t.page, avgDuration: t.avgDuration / 1000 }))}>
                         <CartesianGrid strokeDasharray="3 3" />
                         <XAxis dataKey="page" />
                         <YAxis allowDecimals={false} />
-                        <RechartsTooltip />
                         <Bar dataKey="avgDuration" fill="#00C49F" />
                       </BarChart>
                     </ResponsiveContainer>
-                  </div>
+                  </div> */}
 
-                  {/* Profundidad de scroll promedio */}
-                  <div>
+                  {/* Profundidad de scroll promedio - Temporalmente deshabilitado */}
+                  {/* <div>
                     <h3 className="font-semibold mb-2 text-black">Profundidad de Scroll Promedio</h3>
                     <ResponsiveContainer width="100%" height={220}>
                       <BarChart data={scrolls.map((s: any) => ({ ...s, page: PAGE_LABELS[s.page] || s.page }))}>
                         <CartesianGrid strokeDasharray="3 3" />
                         <XAxis dataKey="page" />
                         <YAxis allowDecimals={false} />
-                        <RechartsTooltip />
                         <Bar dataKey="avgScroll" fill="#FFBB28" name="Promedio (px)" />
                         <Bar dataKey="avgScrollPercent" fill="#8884d8" name="Promedio (%)" />
                       </BarChart>
                     </ResponsiveContainer>
                     <div className="text-xs text-black mt-2">* Amarillo: promedio en píxeles, Azul: promedio en porcentaje de scroll visto.</div>
-                  </div>
+                  </div> */}
 
                   {/* Heatmap de clicks por selector */}
                   <div>
                     <h3 className="font-semibold mb-2 text-black">Mapa de Calor de Clicks (por elemento y página)</h3>
-                    {/* Filtros */}
-                    <div className="flex flex-wrap gap-2 mb-2 items-end">
-                      <div>
-                        <label className="block text-xs font-semibold mb-1 text-black">Página</label>
-                        <select value={filterPage} onChange={e => { setFilterPage(e.target.value); setClicksPage(1); }} className="border rounded px-2 py-1 text-black">
-                          <option value="">Todas</option>
-                          {pageOptions.map((p) => (
-                            <option key={p as string} value={p as string}>{PAGE_LABELS[p as string] || p as string}</option>
-                          ))}
-                        </select>
-                      </div>
-                      <div>
-                        <label className="block text-xs font-semibold mb-1 text-black">Tipo</label>
-                        <select value={filterType} onChange={e => { setFilterType(e.target.value); setClicksPage(1); }} className="border rounded px-2 py-1 text-black">
-                          <option value="">Todos</option>
-                          {typeOptions.map((t) => (
-                            <option key={t as string} value={t as string}>{t as string}</option>
-                          ))}
-                        </select>
-                      </div>
-                      <div>
-                        <label className="block text-xs font-semibold mb-1 text-black">Selector</label>
-                        <input type="text" value={filterSelector} onChange={e => { setFilterSelector(e.target.value); setClicksPage(1); }} className="border rounded px-2 py-1 text-black placeholder:text-black" placeholder="Buscar selector..." />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-semibold mb-1 text-black">Desde</label>
-                        <input type="date" value={filterFromDate} onChange={e => { setFilterFromDate(e.target.value); setClicksPage(1); }} className="border rounded px-2 py-1 text-black placeholder:text-black" />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-semibold mb-1 text-black">Hasta</label>
-                        <input type="date" value={filterToDate} onChange={e => { setFilterToDate(e.target.value); setClicksPage(1); }} className="border rounded px-2 py-1 text-black placeholder:text-black" />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-semibold mb-1 text-black">Clicks mín.</label>
-                        <input type="number" min="0" value={filterMinClicks} onChange={e => { setFilterMinClicks(e.target.value); setClicksPage(1); }} className="border rounded px-2 py-1 text-black placeholder:text-black w-20" placeholder="0" />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-semibold mb-1 text-black">Clicks máx.</label>
-                        <input type="number" min="0" value={filterMaxClicks} onChange={e => { setFilterMaxClicks(e.target.value); setClicksPage(1); }} className="border rounded px-2 py-1 text-black placeholder:text-black w-20" placeholder="" />
-                      </div>
-                    </div>
                     <div className="overflow-x-auto max-h-[400px] overflow-y-auto border rounded-lg">
                       <table className="min-w-full border text-xs">
                         <thead>
@@ -524,19 +452,18 @@ export default function AnalyticsPage() {
                     )}
                   </div>
 
-                  {/* Tabla de visitas por dispositivo */}
-                  <div>
+                  {/* Tabla de visitas por dispositivo - Temporalmente deshabilitado */}
+                  {/* <div>
                     <h3 className="font-semibold mb-2 text-black">Visitas por Dispositivo</h3>
                     <ResponsiveContainer width="100%" height={220}>
                       <BarChart data={deviceData}>
                         <CartesianGrid strokeDasharray="3 3" />
                         <XAxis dataKey="device" />
                         <YAxis allowDecimals={false} />
-                        <RechartsTooltip />
                         <Bar dataKey="visits" fill="#2563eb" />
                       </BarChart>
                     </ResponsiveContainer>
-                  </div>
+                  </div> */}
 
                   <Card className="mb-8">
                     <CardHeader>
