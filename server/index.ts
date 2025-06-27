@@ -53,11 +53,8 @@ app.use((req, res, next) => {
 });
 
 (async () => {
-  log("🚀 Starting server initialization...");
-  
   try {
     const server = await registerRoutes(app);
-    log("✅ Routes registered successfully");
 
     app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
       const status = err.status || err.statusCode || 500;
@@ -71,10 +68,8 @@ app.use((req, res, next) => {
     // setting up all the other routes so the catch-all route
     // doesn't interfere with the other routes
     if (app.get("env") === "development") {
-      log("🔧 Setting up Vite for development...");
       await setupVite(app, server);
     } else {
-      log("📁 Setting up static file serving for production...");
       serveStatic(app);
     }
 
@@ -82,21 +77,11 @@ app.use((req, res, next) => {
     // this serves both the API and the client.
     // It is the only port that is not firewalled.
     const port = process.env.PORT || 5000;
-    log(`🌐 Attempting to start server on port ${port}...`);
-    
     server.listen({
       port,
       host: "0.0.0.0"
     }, () => {
       log(`🚀 Server is running on port ${port}`);
-      log(`📊 Health check available at http://localhost:${port}/health`);
-      log(`🌍 Environment: ${app.get("env")}`);
-      log(`🔗 Server URL: http://0.0.0.0:${port}`);
-    });
-    
-    server.on('error', (error) => {
-      log(`❌ Server error: ${error.message}`);
-      process.exit(1);
     });
     
   } catch (error) {

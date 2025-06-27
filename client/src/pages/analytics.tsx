@@ -3,11 +3,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
 import { Button } from '../components/ui/button';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../components/ui/tooltip';
-import { MapContainer, TileLayer, useMap, CircleMarker, Tooltip as LeafletTooltip } from 'react-leaflet';
-import 'leaflet/dist/leaflet.css';
-import MarkerClusterGroup from '@changey/react-leaflet-markercluster';
-import 'leaflet.markercluster/dist/MarkerCluster.css';
-import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
+// import { MapContainer, TileLayer, useMap, CircleMarker, Tooltip as LeafletTooltip } from 'react-leaflet';
+// import 'leaflet/dist/leaflet.css';
+// import MarkerClusterGroup from '@changey/react-leaflet-markercluster';
+// import 'leaflet.markercluster/dist/MarkerCluster.css';
+// import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
 
 const PAGE_LABELS: Record<string, string> = {
   '/': 'Inicio',
@@ -216,24 +216,24 @@ export default function AnalyticsPage() {
   const hasGeo = geoPoints.length > 0;
 
   // Calcular el máximo de visitas para escalar los tamaños de los marcadores
-  const maxVisits = geoPoints.length > 0 ? Math.max(...geoPoints.map((p: any) => p.visits || 1)) : 1;
+  // const maxVisits = geoPoints.length > 0 ? Math.max(...geoPoints.map((p: any) => p.visits || 1)) : 1;
 
   // Función para obtener el tamaño del marcador basado en las visitas
-  const getMarkerSize = (visits: number) => {
-    const minSize = 8;
-    const maxSize = 25;
-    const ratio = visits / maxVisits;
-    return Math.max(minSize, Math.min(maxSize, minSize + (ratio * (maxSize - minSize))));
-  };
+  // const getMarkerSize = (visits: number) => {
+  //   const minSize = 8;
+  //   const maxSize = 25;
+  //   const ratio = visits / maxVisits;
+  //   return Math.max(minSize, Math.min(maxSize, minSize + (ratio * (maxSize - minSize))));
+  // };
 
   // Función para obtener el color del marcador basado en las visitas
-  const getMarkerColor = (visits: number) => {
-    const ratio = visits / maxVisits;
-    if (ratio > 0.8) return '#2563eb'; // azul fuerte
-    if (ratio > 0.5) return '#60a5fa'; // azul medio
-    if (ratio > 0.2) return '#bae6fd'; // azul claro
-    return '#e0e7ef'; // gris azulado muy claro
-  };
+  // const getMarkerColor = (visits: number) => {
+  //   const ratio = visits / maxVisits;
+  //   if (ratio > 0.8) return '#2563eb'; // azul fuerte
+  //   if (ratio > 0.5) return '#60a5fa'; // azul medio
+  //   if (ratio > 0.2) return '#93c5fd'; // azul claro
+  //   return '#dbeafe'; // azul muy claro
+  // };
 
   // Scroll: datos para gráficos
   const scrolls = analytics?.scrolls || [];
@@ -440,33 +440,12 @@ export default function AnalyticsPage() {
                   <div>
                     <h3 className="font-semibold mb-2 text-black">Mapa de Calor Geográfico</h3>
                     <div className="relative">
-                      <div className="w-full h-[400px] rounded-2xl overflow-hidden shadow">
-                        <MapContainer center={[-1.8312, -78.1834] as any} zoom={6} style={{ height: '100%', width: '100%' }} scrollWheelZoom={true}>
-                          <TileLayer
-                            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                            attribution={"&copy; <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors" as any}
-                          />
-                          <MarkerClusterGroup>
-                            {geoPoints.map((point: any, idx: number) => (
-                              <CircleMarker
-                                key={idx}
-                                center={[point.lat, point.lon] as any}
-                                radius={getMarkerSize(point.visits || 1) as any}
-                                pathOptions={{ color: getMarkerColor(point.visits || 1), fillColor: getMarkerColor(point.visits || 1), fillOpacity: 0.5 }}
-                              >
-                                <LeafletTooltip direction={"top" as any} offset={[0, -10] as any} opacity={1} permanent>
-                                  <div className="text-xs">
-                                    <div className="font-bold text-black">{point.city}, {point.country}</div>
-                                    <div>Visitas: {point.visits}</div>
-                                    <div>Última visita: {point.lastVisit}</div>
-                                    <div>Páginas: {point.pages?.length || 0}</div>
-                                    <div>Dispositivos: {point.devices?.mobile || 0} móvil, {point.devices?.desktop || 0} escritorio</div>
-                                  </div>
-                                </LeafletTooltip>
-                              </CircleMarker>
-                            ))}
-                          </MarkerClusterGroup>
-                        </MapContainer>
+                      <div className="w-full h-[400px] rounded-2xl overflow-hidden shadow bg-gray-100 flex items-center justify-center">
+                        <div className="text-center text-gray-500">
+                          <div className="text-2xl mb-2">🗺️</div>
+                          <div className="font-semibold">Mapa de Calor Geográfico</div>
+                          <div className="text-sm">Temporalmente deshabilitado para optimizar el deployment</div>
+                        </div>
                       </div>
                       {/* Leyenda del mapa */}
                       <div className="absolute top-4 right-4 bg-white p-3 rounded-lg shadow-lg text-xs z-50">
