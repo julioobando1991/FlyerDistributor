@@ -331,7 +331,7 @@ export default function AdminInquiries() {
                 <table className="w-full border-collapse border border-gray-300">
                   <thead>
                     <tr className="bg-gray-50">
-                      <th className="border border-gray-300 px-4 py-2 text-left text-black">Fecha</th>
+                      <th className="border border-gray-300 px-4 py-2 text-left text-black">Fecha </th>
                       <th className="border border-gray-300 px-4 py-2 text-left text-black">Nombre</th>
                       <th className="border border-gray-300 px-4 py-2 text-left text-black">Email</th>
                       <th className="border border-gray-300 px-4 py-2 text-left text-black">Teléfono</th>
