@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
@@ -8,6 +9,18 @@ import 'leaflet/dist/leaflet.css';
 import MarkerClusterGroup from '@changey/react-leaflet-markercluster';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
+=======
+import React, { useState, useEffect, useMemo } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
+import { Button } from '../components/ui/button';
+// import { BarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from 'recharts';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../components/ui/tooltip';
+// import { MapContainer, TileLayer, useMap, CircleMarker, Tooltip as LeafletTooltip } from 'react-leaflet';
+// import 'leaflet/dist/leaflet.css';
+// import MarkerClusterGroup from '@changey/react-leaflet-markercluster';
+// import 'leaflet.markercluster/dist/MarkerCluster.css';
+// import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
+>>>>>>> 37a36072d786ca65b09560e72c71d0553a246c86
 
 const PAGE_LABELS: Record<string, string> = {
   '/': 'Inicio',
@@ -57,6 +70,38 @@ export default function AnalyticsPage() {
   const [lastInquiryId, setLastInquiryId] = useState<string | null>(null);
   const [hasNewInquiry, setHasNewInquiry] = useState(false);
 
+<<<<<<< HEAD
+=======
+  // Estado para filtros y paginación de la tabla de clicks
+  const [clicksPage, setClicksPage] = useState(1);
+  const [clicksPerPage] = useState(20);
+  const [filterPage, setFilterPage] = useState('');
+  const [filterType, setFilterType] = useState('');
+  const [filterSelector, setFilterSelector] = useState('');
+
+  // Opciones únicas para filtros (simplificado)
+  const pageOptions = analytics ? Array.from(new Set(analytics.clicks.map((row: any) => row.page))) : [];
+  const typeOptions = analytics ? Array.from(new Set(analytics.clicks.map((row: any) => getElementType(row.selector)))) : [];
+
+  // Filtrado de clicks simplificado
+  const filteredClicks = useMemo(() => {
+    if (!analytics) return [];
+    return analytics.clicks.filter((row: any) => {
+      const matchesPage = filterPage ? row.page === filterPage : true;
+      const matchesType = filterType ? getElementType(row.selector) === filterType : true;
+      const matchesSelector = filterSelector ? row.selector.toLowerCase().includes(filterSelector.toLowerCase()) : true;
+      return matchesPage && matchesType && matchesSelector;
+    });
+  }, [analytics, filterPage, filterType, filterSelector]);
+
+  // Paginación
+  const totalPages = Math.ceil(filteredClicks.length / clicksPerPage) || 1;
+  const paginatedClicks = useMemo(() => {
+    const start = (clicksPage - 1) * clicksPerPage;
+    return filteredClicks.slice(start, start + clicksPerPage);
+  }, [filteredClicks, clicksPage, clicksPerPage]);
+
+>>>>>>> 37a36072d786ca65b09560e72c71d0553a246c86
   useEffect(() => {
     fetchAnalytics();
     // eslint-disable-next-line
@@ -151,14 +196,20 @@ export default function AnalyticsPage() {
     );
   }
 
+<<<<<<< HEAD
   // Para heatmap: obtener el máximo de clicks
   const maxClicks = analytics && analytics.clicks.length > 0 ? Math.max(...analytics.clicks.map((r: any) => r.count)) : 0;
+=======
+  // Para heatmap: obtener el máximo de clicks (simplificado)
+  const maxClicks = analytics?.clicks?.length > 0 ? Math.max(...analytics.clicks.map((r: any) => r.count)) : 0;
+>>>>>>> 37a36072d786ca65b09560e72c71d0553a246c86
 
   // Mapa de calor geográfico: puntos
   const geoPoints = analytics?.geoPoints || [];
   const hasGeo = geoPoints.length > 0;
 
   // Calcular el máximo de visitas para escalar los tamaños de los marcadores
+<<<<<<< HEAD
   const maxVisits = geoPoints.length > 0 ? Math.max(...geoPoints.map((p: any) => p.visits || 1)) : 1;
 
   // Función para obtener el tamaño del marcador basado en las visitas
@@ -177,6 +228,26 @@ export default function AnalyticsPage() {
     if (ratio > 0.2) return '#bae6fd'; // azul claro
     return '#e0e7ef'; // gris azulado muy claro
   };
+=======
+  // const maxVisits = geoPoints.length > 0 ? Math.max(...geoPoints.map((p: any) => p.visits || 1)) : 1;
+
+  // Función para obtener el tamaño del marcador basado en las visitas
+  // const getMarkerSize = (visits: number) => {
+  //   const minSize = 8;
+  //   const maxSize = 25;
+  //   const ratio = visits / maxVisits;
+  //   return Math.max(minSize, Math.min(maxSize, minSize + (ratio * (maxSize - minSize))));
+  // };
+
+  // Función para obtener el color del marcador basado en las visitas
+  // const getMarkerColor = (visits: number) => {
+  //   const ratio = visits / maxVisits;
+  //   if (ratio > 0.8) return '#2563eb'; // azul fuerte
+  //   if (ratio > 0.5) return '#60a5fa'; // azul medio
+  //   if (ratio > 0.2) return '#93c5fd'; // azul claro
+  //   return '#dbeafe'; // azul muy claro
+  // };
+>>>>>>> 37a36072d786ca65b09560e72c71d0553a246c86
 
   // Scroll: datos para gráficos
   const scrolls = analytics?.scrolls || [];
@@ -246,14 +317,20 @@ export default function AnalyticsPage() {
                 <div className="text-center text-black">Cargando analítica...</div>
               ) : (
                 <div className="space-y-8">
+<<<<<<< HEAD
                   {/* Visitas por página */}
                   <div>
+=======
+                  {/* Visitas por página - Temporalmente deshabilitado */}
+                  {/* <div>
+>>>>>>> 37a36072d786ca65b09560e72c71d0553a246c86
                     <h3 className="font-semibold mb-2 text-black">Visitas por Página</h3>
                     <ResponsiveContainer width="100%" height={220}>
                       <BarChart data={analytics.pageviews.map((p: any) => ({ ...p, page: PAGE_LABELS[p.page] || p.page }))}>
                         <CartesianGrid strokeDasharray="3 3" />
                         <XAxis dataKey="page" />
                         <YAxis allowDecimals={false} />
+<<<<<<< HEAD
                         <RechartsTooltip />
                         <Bar dataKey="count" fill="#8884d8" />
                       </BarChart>
@@ -262,12 +339,22 @@ export default function AnalyticsPage() {
 
                   {/* Tiempo promedio en página */}
                   <div>
+=======
+                        <Bar dataKey="count" fill="#8884d8" />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div> */}
+
+                  {/* Tiempo promedio en página - Temporalmente deshabilitado */}
+                  {/* <div>
+>>>>>>> 37a36072d786ca65b09560e72c71d0553a246c86
                     <h3 className="font-semibold mb-2 text-black">Tiempo Promedio en Página <span className="text-xs text-black">(segundos)</span></h3>
                     <ResponsiveContainer width="100%" height={220}>
                       <BarChart data={analytics.times.map((t: any) => ({ ...t, page: PAGE_LABELS[t.page] || t.page, avgDuration: t.avgDuration / 1000 }))}>
                         <CartesianGrid strokeDasharray="3 3" />
                         <XAxis dataKey="page" />
                         <YAxis allowDecimals={false} />
+<<<<<<< HEAD
                         <RechartsTooltip />
                         <Bar dataKey="avgDuration" fill="#00C49F" />
                       </BarChart>
@@ -276,24 +363,44 @@ export default function AnalyticsPage() {
 
                   {/* Profundidad de scroll promedio */}
                   <div>
+=======
+                        <Bar dataKey="avgDuration" fill="#00C49F" />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div> */}
+
+                  {/* Profundidad de scroll promedio - Temporalmente deshabilitado */}
+                  {/* <div>
+>>>>>>> 37a36072d786ca65b09560e72c71d0553a246c86
                     <h3 className="font-semibold mb-2 text-black">Profundidad de Scroll Promedio</h3>
                     <ResponsiveContainer width="100%" height={220}>
                       <BarChart data={scrolls.map((s: any) => ({ ...s, page: PAGE_LABELS[s.page] || s.page }))}>
                         <CartesianGrid strokeDasharray="3 3" />
                         <XAxis dataKey="page" />
                         <YAxis allowDecimals={false} />
+<<<<<<< HEAD
                         <RechartsTooltip />
+=======
+>>>>>>> 37a36072d786ca65b09560e72c71d0553a246c86
                         <Bar dataKey="avgScroll" fill="#FFBB28" name="Promedio (px)" />
                         <Bar dataKey="avgScrollPercent" fill="#8884d8" name="Promedio (%)" />
                       </BarChart>
                     </ResponsiveContainer>
                     <div className="text-xs text-black mt-2">* Amarillo: promedio en píxeles, Azul: promedio en porcentaje de scroll visto.</div>
+<<<<<<< HEAD
                   </div>
+=======
+                  </div> */}
+>>>>>>> 37a36072d786ca65b09560e72c71d0553a246c86
 
                   {/* Heatmap de clicks por selector */}
                   <div>
                     <h3 className="font-semibold mb-2 text-black">Mapa de Calor de Clicks (por elemento y página)</h3>
+<<<<<<< HEAD
                     <div className="overflow-x-auto">
+=======
+                    <div className="overflow-x-auto max-h-[400px] overflow-y-auto border rounded-lg">
+>>>>>>> 37a36072d786ca65b09560e72c71d0553a246c86
                       <table className="min-w-full border text-xs">
                         <thead>
                           <tr className="bg-blue-50">
@@ -304,7 +411,11 @@ export default function AnalyticsPage() {
                           </tr>
                         </thead>
                         <tbody>
+<<<<<<< HEAD
                           {analytics.clicks.map((row: any, i: number) => (
+=======
+                          {paginatedClicks.map((row: any, i: number) => (
+>>>>>>> 37a36072d786ca65b09560e72c71d0553a246c86
                             <tr key={i} style={{ background: getHeatColor(row.count, maxClicks) }}>
                               <td className="border px-2 py-1 text-black">{PAGE_LABELS[row.page] || row.page}</td>
                               <td className="border px-2 py-1 font-mono truncate max-w-xs text-black">
@@ -321,9 +432,26 @@ export default function AnalyticsPage() {
                               <td className="border px-2 py-1 text-center font-bold text-black">{row.count}</td>
                             </tr>
                           ))}
+<<<<<<< HEAD
                         </tbody>
                       </table>
                     </div>
+=======
+                          {paginatedClicks.length === 0 && (
+                            <tr><td colSpan={4} className="text-center text-black py-4">No hay resultados.</td></tr>
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                    {/* Paginación */}
+                    <div className="flex justify-between items-center mt-2">
+                      <span className="text-xs text-black">Página {clicksPage} de {totalPages}</span>
+                      <div className="flex gap-2">
+                        <button onClick={() => setClicksPage(p => Math.max(1, p - 1))} disabled={clicksPage === 1} className="px-2 py-1 rounded bg-blue-100 text-blue-800 disabled:opacity-50">Anterior</button>
+                        <button onClick={() => setClicksPage(p => Math.min(totalPages, p + 1))} disabled={clicksPage === totalPages} className="px-2 py-1 rounded bg-blue-100 text-blue-800 disabled:opacity-50">Siguiente</button>
+                      </div>
+                    </div>
+>>>>>>> 37a36072d786ca65b09560e72c71d0553a246c86
                     <div className="text-xs text-black mt-2">* Color más intenso = más clicks. Pasa el mouse para ver el selector completo.</div>
                   </div>
 
@@ -331,6 +459,7 @@ export default function AnalyticsPage() {
                   <div>
                     <h3 className="font-semibold mb-2 text-black">Mapa de Calor Geográfico</h3>
                     <div className="relative">
+<<<<<<< HEAD
                       <div className="w-full h-[400px] rounded-2xl overflow-hidden shadow">
                         <MapContainer center={[-1.8312, -78.1834]} zoom={6} style={{ height: '100%', width: '100%' }} scrollWheelZoom={true}>
                           <TileLayer
@@ -362,6 +491,17 @@ export default function AnalyticsPage() {
                       
                       {/* Leyenda del mapa */}
                       <div className="absolute top-4 right-4 bg-white p-3 rounded-lg shadow-lg text-xs">
+=======
+                      <div className="w-full h-[400px] rounded-2xl overflow-hidden shadow bg-gray-100 flex items-center justify-center">
+                        <div className="text-center text-gray-500">
+                          <div className="text-2xl mb-2">🗺️</div>
+                          <div className="font-semibold">Mapa de Calor Geográfico</div>
+                          <div className="text-sm">Temporalmente deshabilitado para optimizar el deployment</div>
+                        </div>
+                      </div>
+                      {/* Leyenda del mapa */}
+                      <div className="absolute top-4 right-4 bg-white p-3 rounded-lg shadow-lg text-xs z-50">
+>>>>>>> 37a36072d786ca65b09560e72c71d0553a246c86
                         <div className="font-semibold mb-2 text-black">Leyenda</div>
                         <div className="space-y-1">
                           <div className="flex items-center">
@@ -437,19 +577,31 @@ export default function AnalyticsPage() {
                     )}
                   </div>
 
+<<<<<<< HEAD
                   {/* Tabla de visitas por dispositivo */}
                   <div>
+=======
+                  {/* Tabla de visitas por dispositivo - Temporalmente deshabilitado */}
+                  {/* <div>
+>>>>>>> 37a36072d786ca65b09560e72c71d0553a246c86
                     <h3 className="font-semibold mb-2 text-black">Visitas por Dispositivo</h3>
                     <ResponsiveContainer width="100%" height={220}>
                       <BarChart data={deviceData}>
                         <CartesianGrid strokeDasharray="3 3" />
                         <XAxis dataKey="device" />
                         <YAxis allowDecimals={false} />
+<<<<<<< HEAD
                         <RechartsTooltip />
                         <Bar dataKey="visits" fill="#2563eb" />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
+=======
+                        <Bar dataKey="visits" fill="#2563eb" />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div> */}
+>>>>>>> 37a36072d786ca65b09560e72c71d0553a246c86
 
                   <Card className="mb-8">
                     <CardHeader>
