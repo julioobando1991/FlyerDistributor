@@ -17,6 +17,11 @@ app.use(cors({
 }));
 app.use(compression());
 
+// Health check endpoint for Railway
+app.get('/health', (req, res) => {
+  res.status(200).json({ status: 'ok', timestamp: new Date().toISOString() });
+});
+
 app.use((req, res, next) => {
   const start = Date.now();
   const path = req.path;
@@ -75,6 +80,8 @@ app.use((req, res, next) => {
     port,
     host: "0.0.0.0"
   }, () => {
-    log(`serving on port ${port}`);
+    log(`🚀 Server is running on port ${port}`);
+    log(`📊 Health check available at http://localhost:${port}/health`);
+    log(`🌍 Environment: ${app.get("env")}`);
   });
 })();
