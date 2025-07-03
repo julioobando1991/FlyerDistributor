@@ -66,7 +66,15 @@ export default function AnalyticsPage() {
   const [filterType, setFilterType] = useState('');
   const [filterSelector, setFilterSelector] = useState('');
 
-  // Filtros para el mapa geográfico
+  // Estados para filtros y funcionalidades del mapa
+  const [selectedCity, setSelectedCity] = useState<string>('');
+  const [selectedCountry, setSelectedCountry] = useState<string>('');
+  const [selectedDevice, setSelectedDevice] = useState<string>('');
+  const [showHeatmap, setShowHeatmap] = useState<boolean>(false);
+  const [selectedPoint, setSelectedPoint] = useState<any>(null);
+  const [showPointDetails, setShowPointDetails] = useState<boolean>(false);
+
+  // Filtros para el mapa geográfico (legacy - mantener por compatibilidad)
   const [mapFilters, setMapFilters] = useState({
     fromDate: '',
     toDate: '',
@@ -106,17 +114,14 @@ export default function AnalyticsPage() {
       
       if (!hasValidCoords) return false;
       
-      const matchesCity = mapFilters.city ? point.city === mapFilters.city : true;
-      const matchesCountry = mapFilters.country ? point.country === mapFilters.country : true;
-      const matchesDevice = mapFilters.device ? 
-        (mapFilters.device === 'mobile' ? point.devices?.mobile > 0 : point.devices?.desktop > 0) : true;
+      const matchesCity = selectedCity ? point.city === selectedCity : true;
+      const matchesCountry = selectedCountry ? point.country === selectedCountry : true;
+      const matchesDevice = selectedDevice ? 
+        (selectedDevice === 'mobile' ? point.devices?.mobile > 0 : point.devices?.desktop > 0) : true;
       
-      // Filtro por fecha (si se implementa en el backend)
-      const matchesDate = true; // TODO: implementar cuando el backend envíe fechas individuales
-      
-      return matchesCity && matchesCountry && matchesDevice && matchesDate;
+      return matchesCity && matchesCountry && matchesDevice;
     });
-  }, [analytics?.geoPoints, mapFilters]);
+  }, [analytics?.geoPoints, selectedCity, selectedCountry, selectedDevice]);
 
   // Paginación
   const totalPages = Math.ceil(filteredClicks.length / clicksPerPage) || 1;
@@ -241,13 +246,6 @@ export default function AnalyticsPage() {
     { device: 'Móvil', visits: deviceStats.mobile },
     { device: 'Escritorio', visits: deviceStats.desktop }
   ];
-
-  const [selectedCity, setSelectedCity] = useState<string>('');
-  const [selectedCountry, setSelectedCountry] = useState<string>('');
-  const [selectedDevice, setSelectedDevice] = useState<string>('');
-  const [showHeatmap, setShowHeatmap] = useState<boolean>(false);
-  const [selectedPoint, setSelectedPoint] = useState<any>(null);
-  const [showPointDetails, setShowPointDetails] = useState<boolean>(false);
 
   // Función para exportar datos a CSV
   const exportToCSV = () => {
@@ -393,8 +391,8 @@ export default function AnalyticsPage() {
                         <div>
                           <label className="block text-xs font-semibold mb-1 text-black">Ciudad</label>
                           <select 
-                            value={mapFilters.city} 
-                            onChange={(e) => setMapFilters(prev => ({ ...prev, city: e.target.value }))}
+                            value={selectedCity} 
+                            onChange={(e) => setSelectedCity(e.target.value)}
                             className="border rounded px-2 py-1 text-sm bg-white text-black"
                           >
                             <option value="">Todas las ciudades</option>
@@ -407,8 +405,8 @@ export default function AnalyticsPage() {
                         <div>
                           <label className="block text-xs font-semibold mb-1 text-black">País</label>
                           <select 
-                            value={mapFilters.country} 
-                            onChange={(e) => setMapFilters(prev => ({ ...prev, country: e.target.value }))}
+                            value={selectedCountry} 
+                            onChange={(e) => setSelectedCountry(e.target.value)}
                             className="border rounded px-2 py-1 text-sm bg-white text-black"
                           >
                             <option value="">Todos los países</option>
@@ -421,8 +419,8 @@ export default function AnalyticsPage() {
                         <div>
                           <label className="block text-xs font-semibold mb-1 text-black">Dispositivo</label>
                           <select 
-                            value={mapFilters.device} 
-                            onChange={(e) => setMapFilters(prev => ({ ...prev, device: e.target.value }))}
+                            value={selectedDevice} 
+                            onChange={(e) => setSelectedDevice(e.target.value)}
                             className="border rounded px-2 py-1 text-sm bg-white text-black"
                           >
                             <option value="">Todos</option>
@@ -432,10 +430,32 @@ export default function AnalyticsPage() {
                         </div>
                         
                         <button 
-                          onClick={() => setMapFilters({ fromDate: '', toDate: '', device: '', city: '', country: '' })}
+                          onClick={() => {
+                            setSelectedCity('');
+                            setSelectedCountry('');
+                            setSelectedDevice('');
+                          }}
                           className="bg-blue-100 text-blue-800 px-3 py-1 rounded text-sm hover:bg-blue-200 transition"
                         >
                           Limpiar filtros
+                        </button>
+                        
+                        <button
+                          onClick={() => setShowHeatmap(!showHeatmap)}
+                          className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                            showHeatmap 
+                              ? 'bg-red-600 text-white hover:bg-red-700' 
+                              : 'bg-gray-600 text-white hover:bg-gray-700'
+                          }`}
+                        >
+                          {showHeatmap ? 'Ocultar Heatmap' : 'Mostrar Heatmap'}
+                        </button>
+                        
+                        <button
+                          onClick={exportToCSV}
+                          className="px-4 py-2 bg-green-600 text-white rounded-md text-sm font-medium hover:bg-green-700 transition-colors"
+                        >
+                          Exportar CSV
                         </button>
                         
                         <div className="text-xs text-gray-600">
