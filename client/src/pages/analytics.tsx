@@ -480,7 +480,7 @@ export default function AnalyticsPage() {
                           >
                             {filteredGeoPoints.map((point: any, idx: number) => {
                               const intensity = Math.min(point.visits / 50, 1); // Normalizar intensidad
-                              const radius = Math.max(10, point.visits * 2); // Radio basado en visitas
+                              const radius = 20; // Radio fijo para el heatmap
                               return (
                                 <CircleMarker
                                   key={`heatmap-${idx}`}
@@ -520,17 +520,25 @@ export default function AnalyticsPage() {
                                   radius={radius}
                                   pathOptions={{ color, fillColor: color, fillOpacity: 0.7, weight: 1 }}
                                 >
-                                  <LeafletTooltip opacity={1} permanent={false} className="bg-white text-xs text-black rounded shadow p-1">
+                                  <LeafletTooltip 
+                                    opacity={1} 
+                                    permanent={false} 
+                                    className="bg-white text-xs text-black rounded shadow p-1"
+                                    interactive={true}
+                                  >
                                     <div><b>{point.city}, {point.country}</b></div>
                                     <div>Visitas: {point.visits}</div>
                                     <div>Móvil: {point.devices?.mobile || 0} | Escritorio: {point.devices?.desktop || 0}</div>
                                     <div>Última: {point.lastVisit}</div>
                                     <button 
                                       onClick={(e) => {
+                                        e.preventDefault();
                                         e.stopPropagation();
                                         setSelectedPoint(point);
                                         setShowPointDetails(true);
                                       }}
+                                      onMouseDown={(e) => e.stopPropagation()}
+                                      onMouseUp={(e) => e.stopPropagation()}
                                       className="mt-1 px-2 py-1 bg-blue-500 text-white text-xs rounded hover:bg-blue-600"
                                     >
                                       Ver detalles
@@ -565,6 +573,14 @@ export default function AnalyticsPage() {
                         <div className="mt-2 pt-2 border-t text-black">
                           Tamaño = Cantidad de visitas
                         </div>
+                        {showHeatmap && (
+                          <div className="mt-2 pt-2 border-t">
+                            <div className="flex items-center">
+                              <div className="w-3 h-3 rounded-full" style={{background:'rgba(255, 0, 0, 0.6)'}}></div>
+                              <span className="ml-2 text-black">Heatmap activo</span>
+                            </div>
+                          </div>
+                        )}
                       </div>
                     </div>
                     <div className="text-xs text-black mt-2">* Solo se muestran visitas públicas (no admin) con geolocalización. Los puntos cercanos se agrupan automáticamente.</div>
