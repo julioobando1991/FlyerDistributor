@@ -321,9 +321,9 @@ export default function AnalyticsPage() {
                         {geoPoints
                           .filter((point: any) => 
                             typeof point.lat === 'number' && 
-                            typeof point.lng === 'number' && 
+                            typeof point.lon === 'number' && 
                             !isNaN(point.lat) && 
-                            !isNaN(point.lng)
+                            !isNaN(point.lon)
                           )
                           .map((point: any, idx: number) => {
                             // Color y tamaño según visitas
@@ -336,7 +336,7 @@ export default function AnalyticsPage() {
                             return (
                               <CircleMarker
                                 key={idx}
-                                center={[point.lat, point.lng] as [number, number]}
+                                center={[point.lat, point.lon] as [number, number]}
                                 radius={radius}
                                 pathOptions={{ color, fillColor: color, fillOpacity: 0.7, weight: 1 }}
                               >
