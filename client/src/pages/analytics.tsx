@@ -326,13 +326,13 @@ export default function AnalyticsPage() {
                             !isNaN(point.lon)
                           )
                           .map((point: any, idx: number) => {
-                            // Color y tamaño según visitas
+                            // Color según visitas
                             let color = '#60a5fa';
                             if (point.visits > 30) color = '#1e40af';
                             else if (point.visits > 15) color = '#2563eb';
                             else if (point.visits > 5) color = '#60a5fa';
                             else color = '#bae6fd';
-                            const radius = 10 + Math.min(point.visits, 40) * 1.2;
+                            const radius = 6; // radio fijo pequeño
                             return (
                               <CircleMarker
                                 key={idx}
