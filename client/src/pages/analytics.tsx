@@ -47,7 +47,7 @@ function getHeatColor(count: number, max: number) {
 }
 
 // Centrado en Ecuador
-const ECUADOR_CENTER = [-1.8312, -78.1834];
+const ECUADOR_CENTER: [number, number] = [-1.8312, -78.1834];
 const ECUADOR_ZOOM = 6;
 
 export default function AnalyticsPage() {
@@ -313,35 +313,42 @@ export default function AnalyticsPage() {
                   <div>
                     <h3 className="font-semibold mb-2 text-black">Mapa de Calor Geográfico</h3>
                     <div className="relative">
-                      <MapContainer center={ECUADOR_CENTER} zoom={ECUADOR_ZOOM} style={{ height: 400, width: '100%', borderRadius: '1rem', zIndex: 1 }} scrollWheelZoom={true} dragging={true} doubleClickZoom={true}>
+                      <MapContainer center={ECUADOR_CENTER} zoom={ECUADOR_ZOOM} style={{ height: 400, width: '100%', borderRadius: '1rem', zIndex: 1 }} scrollWheelZoom={true}>
                         <TileLayer
                           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                         />
-                        {geoPoints.map((point: any, idx: number) => {
-                          // Color y tamaño según visitas
-                          let color = '#60a5fa';
-                          if (point.visits > 30) color = '#1e40af';
-                          else if (point.visits > 15) color = '#2563eb';
-                          else if (point.visits > 5) color = '#60a5fa';
-                          else color = '#bae6fd';
-                          const radius = 10 + Math.min(point.visits, 40) * 1.2;
-                          return (
-                            <CircleMarker
-                              key={idx}
-                              center={[point.lat, point.lng]}
-                              radius={radius}
-                              pathOptions={{ color, fillColor: color, fillOpacity: 0.7, weight: 1 }}
-                            >
-                              <LeafletTooltip direction="top" offset={[0, -radius]} opacity={1} permanent={false} className="bg-white text-xs text-black rounded shadow p-1">
-                                <div><b>{point.city}, {point.country}</b></div>
-                                <div>Visitas: {point.visits}</div>
-                                <div>Móvil: {point.devices?.mobile || 0} | Escritorio: {point.devices?.desktop || 0}</div>
-                                <div>Última: {point.lastVisit}</div>
-                              </LeafletTooltip>
-                            </CircleMarker>
-                          );
-                        })}
+                        {geoPoints
+                          .filter((point: any) => 
+                            typeof point.lat === 'number' && 
+                            typeof point.lng === 'number' && 
+                            !isNaN(point.lat) && 
+                            !isNaN(point.lng)
+                          )
+                          .map((point: any, idx: number) => {
+                            // Color y tamaño según visitas
+                            let color = '#60a5fa';
+                            if (point.visits > 30) color = '#1e40af';
+                            else if (point.visits > 15) color = '#2563eb';
+                            else if (point.visits > 5) color = '#60a5fa';
+                            else color = '#bae6fd';
+                            const radius = 10 + Math.min(point.visits, 40) * 1.2;
+                            return (
+                              <CircleMarker
+                                key={idx}
+                                center={[point.lat, point.lng] as [number, number]}
+                                radius={radius}
+                                pathOptions={{ color, fillColor: color, fillOpacity: 0.7, weight: 1 }}
+                              >
+                                <LeafletTooltip opacity={1} permanent={false} className="bg-white text-xs text-black rounded shadow p-1">
+                                  <div><b>{point.city}, {point.country}</b></div>
+                                  <div>Visitas: {point.visits}</div>
+                                  <div>Móvil: {point.devices?.mobile || 0} | Escritorio: {point.devices?.desktop || 0}</div>
+                                  <div>Última: {point.lastVisit}</div>
+                                </LeafletTooltip>
+                              </CircleMarker>
+                            );
+                          })}
                       </MapContainer>
                       {/* Leyenda del mapa */}
                       <div className="absolute top-4 right-4 bg-white p-3 rounded-lg shadow-lg text-xs z-50" style={{zIndex: 999}}>
