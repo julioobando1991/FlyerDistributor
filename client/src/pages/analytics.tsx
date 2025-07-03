@@ -2,6 +2,8 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../components/ui/tooltip';
+import { MapContainer, TileLayer, CircleMarker, Tooltip as LeafletTooltip, useMap } from 'react-leaflet';
+import 'leaflet/dist/leaflet.css';
 
 const PAGE_LABELS: Record<string, string> = {
   '/': 'Inicio',
@@ -43,6 +45,10 @@ function getHeatColor(count: number, max: number) {
   if (percent > 0.15) return '#bae6fd'; // azul claro
   return '#e0e7ef'; // gris azulado muy claro
 }
+
+// Centrado en Ecuador
+const ECUADOR_CENTER = [-1.8312, -78.1834];
+const ECUADOR_ZOOM = 6;
 
 export default function AnalyticsPage() {
   const [analytics, setAnalytics] = useState<any>(null);
@@ -180,6 +186,12 @@ export default function AnalyticsPage() {
   // Mapa de calor geográfico: puntos
   const geoPoints = analytics?.geoPoints || [];
   const hasGeo = geoPoints.length > 0;
+  // Resumen de visitas y ciudades principales
+  const totalGeoVisits = geoPoints.reduce((sum: number, p: any) => sum + (p.visits || 0), 0);
+  const topCities = geoPoints
+    .slice()
+    .sort((a: any, b: any) => (b.visits || 0) - (a.visits || 0))
+    .slice(0, 5);
 
   // Scroll: datos para gráficos
   const scrolls = analytics?.scrolls || [];
@@ -301,32 +313,55 @@ export default function AnalyticsPage() {
                   <div>
                     <h3 className="font-semibold mb-2 text-black">Mapa de Calor Geográfico</h3>
                     <div className="relative">
-                      <div className="w-full h-[400px] rounded-2xl overflow-hidden shadow bg-gray-100 flex items-center justify-center">
-                        <div className="text-center text-gray-500">
-                          <div className="text-2xl mb-2">🗺️</div>
-                          <div className="font-semibold">Mapa de Calor Geográfico</div>
-                          <div className="text-sm">Temporalmente deshabilitado para optimizar el deployment</div>
-                        </div>
-                      </div>
+                      <MapContainer center={ECUADOR_CENTER} zoom={ECUADOR_ZOOM} style={{ height: 400, width: '100%', borderRadius: '1rem', zIndex: 1 }} scrollWheelZoom={true} dragging={true} doubleClickZoom={true}>
+                        <TileLayer
+                          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                        />
+                        {geoPoints.map((point: any, idx: number) => {
+                          // Color y tamaño según visitas
+                          let color = '#60a5fa';
+                          if (point.visits > 30) color = '#1e40af';
+                          else if (point.visits > 15) color = '#2563eb';
+                          else if (point.visits > 5) color = '#60a5fa';
+                          else color = '#bae6fd';
+                          const radius = 10 + Math.min(point.visits, 40) * 1.2;
+                          return (
+                            <CircleMarker
+                              key={idx}
+                              center={[point.lat, point.lng]}
+                              radius={radius}
+                              pathOptions={{ color, fillColor: color, fillOpacity: 0.7, weight: 1 }}
+                            >
+                              <LeafletTooltip direction="top" offset={[0, -radius]} opacity={1} permanent={false} className="bg-white text-xs text-black rounded shadow p-1">
+                                <div><b>{point.city}, {point.country}</b></div>
+                                <div>Visitas: {point.visits}</div>
+                                <div>Móvil: {point.devices?.mobile || 0} | Escritorio: {point.devices?.desktop || 0}</div>
+                                <div>Última: {point.lastVisit}</div>
+                              </LeafletTooltip>
+                            </CircleMarker>
+                          );
+                        })}
+                      </MapContainer>
                       {/* Leyenda del mapa */}
-                      <div className="absolute top-4 right-4 bg-white p-3 rounded-lg shadow-lg text-xs z-50">
+                      <div className="absolute top-4 right-4 bg-white p-3 rounded-lg shadow-lg text-xs z-50" style={{zIndex: 999}}>
                         <div className="font-semibold mb-2 text-black">Leyenda</div>
                         <div className="space-y-1">
                           <div className="flex items-center">
-                            <div className="w-3 h-3 rounded-full bg-blue-900 mr-2"></div>
-                            <span className="text-black">Muchas visitas</span>
+                            <div className="w-3 h-3 rounded-full" style={{background:'#1e40af'}}></div>
+                            <span className="ml-2 text-black">Muchas visitas</span>
                           </div>
                           <div className="flex items-center">
-                            <div className="w-3 h-3 rounded-full bg-blue-700 mr-2"></div>
-                            <span className="text-black">Visitas moderadas</span>
+                            <div className="w-3 h-3 rounded-full" style={{background:'#2563eb'}}></div>
+                            <span className="ml-2 text-black">Visitas moderadas</span>
                           </div>
                           <div className="flex items-center">
-                            <div className="w-3 h-3 rounded-full bg-blue-500 mr-2"></div>
-                            <span className="text-black">Algunas visitas</span>
+                            <div className="w-3 h-3 rounded-full" style={{background:'#60a5fa'}}></div>
+                            <span className="ml-2 text-black">Algunas visitas</span>
                           </div>
                           <div className="flex items-center">
-                            <div className="w-3 h-3 rounded-full bg-blue-300 mr-2"></div>
-                            <span className="text-black">Pocas visitas</span>
+                            <div className="w-3 h-3 rounded-full" style={{background:'#bae6fd'}}></div>
+                            <span className="ml-2 text-black">Pocas visitas</span>
                           </div>
                         </div>
                         <div className="mt-2 pt-2 border-t text-black">
@@ -335,7 +370,11 @@ export default function AnalyticsPage() {
                       </div>
                     </div>
                     <div className="text-xs text-black mt-2">* Solo se muestran visitas públicas (no admin) con geolocalización. Los puntos cercanos se agrupan automáticamente.</div>
-                    
+                    {/* Resumen de visitas y top ciudades */}
+                    <div className="mt-4 flex flex-wrap gap-4">
+                      <div className="bg-blue-100 text-blue-900 rounded-lg px-4 py-2 text-sm font-semibold">Visitas geolocalizadas: {totalGeoVisits}</div>
+                      <div className="bg-blue-100 text-blue-900 rounded-lg px-4 py-2 text-sm font-semibold">Ciudades principales: {topCities.map((c: any) => `${c.city} (${c.visits})`).join(', ')}</div>
+                    </div>
                     {/* Tabla de estadísticas geográficas */}
                     {hasGeo && (
                       <div className="mt-4">
