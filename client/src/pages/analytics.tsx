@@ -4,6 +4,8 @@ import { Button } from '../components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../components/ui/tooltip';
 import { MapContainer, TileLayer, CircleMarker, Tooltip as LeafletTooltip, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
+import ClusterGroup from 'react-leaflet-cluster';
+
 
 const PAGE_LABELS: Record<string, string> = {
   '/': 'Inicio',
@@ -64,9 +66,22 @@ export default function AnalyticsPage() {
   const [filterType, setFilterType] = useState('');
   const [filterSelector, setFilterSelector] = useState('');
 
+  // Filtros para el mapa geográfico
+  const [mapFilters, setMapFilters] = useState({
+    fromDate: '',
+    toDate: '',
+    device: '',
+    city: '',
+    country: ''
+  });
+
   // Opciones únicas para filtros (simplificado)
   const pageOptions = analytics ? Array.from(new Set(analytics.clicks.map((row: any) => row.page))) : [];
   const typeOptions = analytics ? Array.from(new Set(analytics.clicks.map((row: any) => getElementType(row.selector)))) : [];
+
+  // Opciones únicas para filtros del mapa
+  const cityOptions = analytics ? Array.from(new Set(analytics.geoPoints?.map((p: any) => p.city).filter(Boolean))) : [];
+  const countryOptions = analytics ? Array.from(new Set(analytics.geoPoints?.map((p: any) => p.country).filter(Boolean))) : [];
 
   // Filtrado de clicks simplificado
   const filteredClicks = useMemo(() => {
@@ -78,6 +93,30 @@ export default function AnalyticsPage() {
       return matchesPage && matchesType && matchesSelector;
     });
   }, [analytics, filterPage, filterType, filterSelector]);
+
+  // Filtrado de puntos geográficos
+  const filteredGeoPoints = useMemo(() => {
+    if (!analytics?.geoPoints) return [];
+    return analytics.geoPoints.filter((point: any) => {
+      // Primero filtrar por coordenadas válidas
+      const hasValidCoords = typeof point.lat === 'number' && 
+        typeof point.lon === 'number' && 
+        !isNaN(point.lat) && 
+        !isNaN(point.lon);
+      
+      if (!hasValidCoords) return false;
+      
+      const matchesCity = mapFilters.city ? point.city === mapFilters.city : true;
+      const matchesCountry = mapFilters.country ? point.country === mapFilters.country : true;
+      const matchesDevice = mapFilters.device ? 
+        (mapFilters.device === 'mobile' ? point.devices?.mobile > 0 : point.devices?.desktop > 0) : true;
+      
+      // Filtro por fecha (si se implementa en el backend)
+      const matchesDate = true; // TODO: implementar cuando el backend envíe fechas individuales
+      
+      return matchesCity && matchesCountry && matchesDevice && matchesDate;
+    });
+  }, [analytics?.geoPoints, mapFilters]);
 
   // Paginación
   const totalPages = Math.ceil(filteredClicks.length / clicksPerPage) || 1;
@@ -203,6 +242,41 @@ export default function AnalyticsPage() {
     { device: 'Escritorio', visits: deviceStats.desktop }
   ];
 
+  const [selectedCity, setSelectedCity] = useState<string>('');
+  const [selectedCountry, setSelectedCountry] = useState<string>('');
+  const [selectedDevice, setSelectedDevice] = useState<string>('');
+  const [showHeatmap, setShowHeatmap] = useState<boolean>(false);
+  const [selectedPoint, setSelectedPoint] = useState<any>(null);
+  const [showPointDetails, setShowPointDetails] = useState<boolean>(false);
+
+  // Función para exportar datos a CSV
+  const exportToCSV = () => {
+    const headers = ['Ciudad', 'País', 'Latitud', 'Longitud', 'Visitas', 'Móvil', 'Escritorio', 'Última Visita'];
+    const csvContent = [
+      headers.join(','),
+      ...filteredGeoPoints.map((point: any) => [
+        `"${point.city}"`,
+        `"${point.country}"`,
+        point.lat,
+        point.lon,
+        point.visits,
+        point.devices?.mobile || 0,
+        point.devices?.desktop || 0,
+        `"${point.lastVisit}"`
+      ].join(','))
+    ].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `analytics-geo-${new Date().toISOString().split('T')[0]}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   return (
     <TooltipProvider>
       <div className="min-h-screen bg-blue-50">
@@ -312,43 +386,140 @@ export default function AnalyticsPage() {
                   {/* Mapa de calor geográfico */}
                   <div>
                     <h3 className="font-semibold mb-2 text-black">Mapa de Calor Geográfico</h3>
+                    
+                    {/* Filtros del mapa */}
+                    <div className="mb-4 bg-white p-3 rounded-lg shadow-sm border">
+                      <div className="flex flex-wrap gap-3 items-end">
+                        <div>
+                          <label className="block text-xs font-semibold mb-1 text-black">Ciudad</label>
+                          <select 
+                            value={mapFilters.city} 
+                            onChange={(e) => setMapFilters(prev => ({ ...prev, city: e.target.value }))}
+                            className="border rounded px-2 py-1 text-sm bg-white text-black"
+                          >
+                            <option value="">Todas las ciudades</option>
+                            {cityOptions.map((city: any) => (
+                              <option key={city} value={city}>{city}</option>
+                            ))}
+                          </select>
+                        </div>
+                        
+                        <div>
+                          <label className="block text-xs font-semibold mb-1 text-black">País</label>
+                          <select 
+                            value={mapFilters.country} 
+                            onChange={(e) => setMapFilters(prev => ({ ...prev, country: e.target.value }))}
+                            className="border rounded px-2 py-1 text-sm bg-white text-black"
+                          >
+                            <option value="">Todos los países</option>
+                            {countryOptions.map((country: any) => (
+                              <option key={country} value={country}>{country}</option>
+                            ))}
+                          </select>
+                        </div>
+                        
+                        <div>
+                          <label className="block text-xs font-semibold mb-1 text-black">Dispositivo</label>
+                          <select 
+                            value={mapFilters.device} 
+                            onChange={(e) => setMapFilters(prev => ({ ...prev, device: e.target.value }))}
+                            className="border rounded px-2 py-1 text-sm bg-white text-black"
+                          >
+                            <option value="">Todos</option>
+                            <option value="mobile">Solo móvil</option>
+                            <option value="desktop">Solo escritorio</option>
+                          </select>
+                        </div>
+                        
+                        <button 
+                          onClick={() => setMapFilters({ fromDate: '', toDate: '', device: '', city: '', country: '' })}
+                          className="bg-blue-100 text-blue-800 px-3 py-1 rounded text-sm hover:bg-blue-200 transition"
+                        >
+                          Limpiar filtros
+                        </button>
+                        
+                        <div className="text-xs text-gray-600">
+                          {filteredGeoPoints.length} de {analytics?.geoPoints?.length || 0} ubicaciones
+                        </div>
+                      </div>
+                    </div>
+                    
                     <div className="relative">
                       <MapContainer center={ECUADOR_CENTER} zoom={ECUADOR_ZOOM} style={{ height: 400, width: '100%', borderRadius: '1rem', zIndex: 1 }} scrollWheelZoom={true}>
                         <TileLayer
                           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                         />
-                        {geoPoints
-                          .filter((point: any) => 
-                            typeof point.lat === 'number' && 
-                            typeof point.lon === 'number' && 
-                            !isNaN(point.lat) && 
-                            !isNaN(point.lon)
-                          )
-                          .map((point: any, idx: number) => {
-                            // Color según visitas
-                            let color = '#60a5fa';
-                            if (point.visits > 30) color = '#1e40af';
-                            else if (point.visits > 15) color = '#2563eb';
-                            else if (point.visits > 5) color = '#60a5fa';
-                            else color = '#bae6fd';
-                            const radius = 6; // radio fijo pequeño
-                            return (
-                              <CircleMarker
-                                key={idx}
-                                center={[point.lat, point.lon] as [number, number]}
-                                radius={radius}
-                                pathOptions={{ color, fillColor: color, fillOpacity: 0.7, weight: 1 }}
-                              >
-                                <LeafletTooltip opacity={1} permanent={false} className="bg-white text-xs text-black rounded shadow p-1">
-                                  <div><b>{point.city}, {point.country}</b></div>
-                                  <div>Visitas: {point.visits}</div>
-                                  <div>Móvil: {point.devices?.mobile || 0} | Escritorio: {point.devices?.desktop || 0}</div>
-                                  <div>Última: {point.lastVisit}</div>
-                                </LeafletTooltip>
-                              </CircleMarker>
-                            );
-                          })}
+                        {showHeatmap && (
+                          <ClusterGroup
+                            chunkedLoading
+                            maxClusterRadius={40}
+                            spiderfyOnMaxZoom={true}
+                            showCoverageOnHover={false}
+                            zoomToBoundsOnClick={true}
+                          >
+                            {filteredGeoPoints.map((point: any, idx: number) => {
+                              const intensity = Math.min(point.visits / 50, 1); // Normalizar intensidad
+                              const radius = Math.max(10, point.visits * 2); // Radio basado en visitas
+                              return (
+                                <CircleMarker
+                                  key={`heatmap-${idx}`}
+                                  center={[point.lat, point.lon] as [number, number]}
+                                  radius={radius}
+                                  pathOptions={{ 
+                                    color: 'rgba(255, 0, 0, 0.8)', 
+                                    fillColor: 'rgba(255, 0, 0, 0.6)', 
+                                    fillOpacity: intensity,
+                                    weight: 1 
+                                  }}
+                                />
+                              );
+                            })}
+                          </ClusterGroup>
+                        )}
+                        <ClusterGroup
+                          chunkedLoading
+                          maxClusterRadius={60}
+                          spiderfyOnMaxZoom={true}
+                          showCoverageOnHover={false}
+                          zoomToBoundsOnClick={true}
+                        >
+                          {filteredGeoPoints
+                            .map((point: any, idx: number) => {
+                              // Color según visitas
+                              let color = '#60a5fa';
+                              if (point.visits > 30) color = '#1e40af';
+                              else if (point.visits > 15) color = '#2563eb';
+                              else if (point.visits > 5) color = '#60a5fa';
+                              else color = '#bae6fd';
+                              const radius = 6; // radio fijo pequeño
+                              return (
+                                <CircleMarker
+                                  key={idx}
+                                  center={[point.lat, point.lon] as [number, number]}
+                                  radius={radius}
+                                  pathOptions={{ color, fillColor: color, fillOpacity: 0.7, weight: 1 }}
+                                >
+                                  <LeafletTooltip opacity={1} permanent={false} className="bg-white text-xs text-black rounded shadow p-1">
+                                    <div><b>{point.city}, {point.country}</b></div>
+                                    <div>Visitas: {point.visits}</div>
+                                    <div>Móvil: {point.devices?.mobile || 0} | Escritorio: {point.devices?.desktop || 0}</div>
+                                    <div>Última: {point.lastVisit}</div>
+                                    <button 
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setSelectedPoint(point);
+                                        setShowPointDetails(true);
+                                      }}
+                                      className="mt-1 px-2 py-1 bg-blue-500 text-white text-xs rounded hover:bg-blue-600"
+                                    >
+                                      Ver detalles
+                                    </button>
+                                  </LeafletTooltip>
+                                </CircleMarker>
+                              );
+                            })}
+                        </ClusterGroup>
                       </MapContainer>
                       {/* Leyenda del mapa */}
                       <div className="absolute top-4 right-4 bg-white p-3 rounded-lg shadow-lg text-xs z-50" style={{zIndex: 999}}>
@@ -460,6 +631,56 @@ export default function AnalyticsPage() {
           </Card>
         </div>
       </div>
+
+      {/* Modal de detalles del punto */}
+      {showPointDetails && selectedPoint && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-lg font-semibold">Detalles de {selectedPoint.city}</h3>
+              <button
+                onClick={() => setShowPointDetails(false)}
+                className="text-gray-500 hover:text-gray-700"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="space-y-3">
+              <div>
+                <span className="font-medium">Ubicación:</span>
+                <p>{selectedPoint.city}, {selectedPoint.country}</p>
+                <p className="text-sm text-gray-600">Lat: {selectedPoint.lat.toFixed(4)}, Lon: {selectedPoint.lon.toFixed(4)}</p>
+              </div>
+              <div>
+                <span className="font-medium">Estadísticas:</span>
+                <p>Total de visitas: {selectedPoint.visits}</p>
+                <p>Dispositivos móviles: {selectedPoint.devices?.mobile || 0}</p>
+                <p>Dispositivos de escritorio: {selectedPoint.devices?.desktop || 0}</p>
+              </div>
+              <div>
+                <span className="font-medium">Última visita:</span>
+                <p>{selectedPoint.lastVisit}</p>
+              </div>
+              <div>
+                <span className="font-medium">Páginas más visitadas:</span>
+                <ul className="text-sm text-gray-600">
+                  {selectedPoint.pages?.slice(0, 5).map((page: any, idx: number) => (
+                    <li key={idx}>• {page.name}: {page.visits} visitas</li>
+                  )) || <li>No hay datos de páginas</li>}
+                </ul>
+              </div>
+            </div>
+            <div className="mt-6 flex justify-end">
+              <button
+                onClick={() => setShowPointDetails(false)}
+                className="px-4 py-2 bg-gray-600 text-white rounded hover:bg-gray-700"
+              >
+                Cerrar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </TooltipProvider>
   );
 } 
