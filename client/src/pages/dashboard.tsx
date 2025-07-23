@@ -184,6 +184,7 @@ export default function Dashboard() {
             <div className="flex items-center space-x-4">
               <Button variant="outline" onClick={() => window.location.href = '/admin/inquiries'} className="bg-blue-100 hover:bg-blue-200 text-blue-800 border-none">Ver Consultas</Button>
               <Button variant="outline" onClick={() => window.location.href = '/admin/analytics'} className="bg-blue-100 hover:bg-blue-200 text-blue-800 border-none">Ver Analítica</Button>
+              <Button variant="outline" onClick={() => window.location.href = '/admin/flyers'} className="bg-blue-100 hover:bg-blue-200 text-blue-800 border-none">Gestión Flyers/Locales</Button>
               {hasNewInquiry && (
                 <span className="inline-block bg-red-500 text-white text-xs rounded-full px-2 py-0.5 animate-bounce">¡Nueva!</span>
               )}
