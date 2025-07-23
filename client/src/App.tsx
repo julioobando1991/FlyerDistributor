@@ -12,6 +12,8 @@ import AnalyticsPage from '@/pages/analytics';
 import { useAnalytics } from "./hooks/useAnalytics";
 import { useEffect, useState } from "react";
 
+// Forzar redeploy Railway
+
 declare global {
   interface Window {
     gtagScriptLoaded?: boolean;
