@@ -10,6 +10,7 @@ import { db } from "../server/db";
 import { Parser as Json2CsvParser } from "json2csv";
 import path from "path";
 import express from "express";
+import QRCode from "qrcode";
 
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "admin";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "admin123";
@@ -633,6 +634,89 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       res.status(500).json({ success: false, message: "Error al obtener estadísticas de seguridad" });
     }
+  });
+
+  // --- FLYERS CRUD (protegido) ---
+  app.get("/api/admin/flyers", requireAdminAuth, async (_req, res) => {
+    const flyers = await storage.getFlyers();
+    res.json({ success: true, flyers });
+  });
+  app.post("/api/admin/flyers", requireAdminAuth, async (req, res) => {
+    const flyer = await storage.createFlyer(req.body);
+    res.json({ success: true, flyer });
+  });
+  app.put("/api/admin/flyers/:id", requireAdminAuth, async (req, res) => {
+    const flyer = await storage.updateFlyer(Number(req.params.id), req.body);
+    res.json({ success: true, flyer });
+  });
+  app.delete("/api/admin/flyers/:id", requireAdminAuth, async (req, res) => {
+    await storage.deleteFlyer(Number(req.params.id));
+    res.json({ success: true });
+  });
+
+  // --- LOCALES CRUD (protegido) ---
+  app.get("/api/admin/locales", requireAdminAuth, async (_req, res) => {
+    const locales = await storage.getLocales();
+    res.json({ success: true, locales });
+  });
+  app.post("/api/admin/locales", requireAdminAuth, async (req, res) => {
+    const local = await storage.createLocal(req.body);
+    res.json({ success: true, local });
+  });
+  app.put("/api/admin/locales/:id", requireAdminAuth, async (req, res) => {
+    const local = await storage.updateLocal(Number(req.params.id), req.body);
+    res.json({ success: true, local });
+  });
+  app.delete("/api/admin/locales/:id", requireAdminAuth, async (req, res) => {
+    await storage.deleteLocal(Number(req.params.id));
+    res.json({ success: true });
+  });
+
+  // --- ASIGNACIÓN FLYER-LOCAL (protegido, genera QR) ---
+  app.post("/api/admin/flyer-local", requireAdminAuth, async (req, res) => {
+    // Espera: { flyerId, localId, cantidad }
+    const { flyerId, localId, cantidad } = req.body;
+    // Generar código único para QR
+    const codigo = `FLYER-${flyerId}-LOCAL-${localId}-${Date.now()}`;
+    const flyerLocal = await storage.assignFlyerToLocal({ flyerId, localId, cantidad, codigo });
+    // Generar QR (URL de escaneo)
+    const scanUrl = `${process.env.PUBLIC_URL || "http://localhost:5000"}/scan/${flyerLocal.codigo}`;
+    const qr = await QRCode.toDataURL(scanUrl);
+    res.json({ success: true, flyerLocal, qr, scanUrl });
+  });
+
+  // --- ESCANEO (público) ---
+  app.post("/api/scan/:codigo", async (req, res) => {
+    // Busca el flyerLocal por código
+    const flyerLocals = await storage.getFlyerLocales();
+    const flyerLocal = flyerLocals.find(f => f.codigo === req.params.codigo);
+    if (!flyerLocal) return res.status(404).json({ success: false, message: "Código no encontrado" });
+    // Registrar escaneo
+    const ip = req.headers["x-forwarded-for"] || req.socket.remoteAddress || null;
+    const userAgent = req.headers["user-agent"] || null;
+    const scan = await storage.registerScan({ flyerLocalId: flyerLocal.id, userAgent, ip });
+    res.json({ success: true, scan, promocion: flyerLocal.promocion });
+  });
+
+  // --- REPORTES (protegido) ---
+  app.get("/api/admin/reportes", requireAdminAuth, async (req, res) => {
+    // Filtros: flyerId, localId, desde, hasta
+    const { flyerId, localId, desde, hasta } = req.query;
+    // Buscar asignaciones
+    const flyerLocales = await storage.getFlyerLocales({
+      flyerId: flyerId ? Number(flyerId) : undefined,
+      localId: localId ? Number(localId) : undefined,
+    });
+    // Para cada asignación, buscar escaneos
+    const reportes = await Promise.all(flyerLocales.map(async (fl) => {
+      const escaneos = await storage.getScans({ flyerLocalId: fl.id, fromDate: desde as string, toDate: hasta as string });
+      return {
+        flyerLocal: fl,
+        totalEscaneos: escaneos.length,
+        escaneos,
+      };
+    }));
+    res.json({ success: true, reportes });
   });
 
   // Servir sitemap.xml y robots.txt

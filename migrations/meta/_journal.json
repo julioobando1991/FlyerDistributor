@@ -15,6 +15,13 @@
       "when": 1750867164801,
       "tag": "0001_tan_runaways",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1753306641559,
+      "tag": "0002_icy_wendigo",
+      "breakpoints": true
     }
   ]
 }

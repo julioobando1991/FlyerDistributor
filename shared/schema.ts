@@ -37,6 +37,42 @@ export const analyticsEvent = pgTable('analytics_event', {
   duration: integer('duration'), // duración en ms (opcional, para tiempo en página)
 });
 
+// MODELOS PARA FLYER TRACKING
+
+export const flyers = pgTable("flyers", {
+  id: serial("id").primaryKey(),
+  nombre: text("nombre").notNull(),
+  descripcion: text("descripcion"),
+  promocion: text("promocion"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const locales = pgTable("locales", {
+  id: serial("id").primaryKey(),
+  nombre: text("nombre").notNull(),
+  direccion: text("direccion"),
+  contacto: text("contacto"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const flyerLocales = pgTable("flyer_locales", {
+  id: serial("id").primaryKey(),
+  flyerId: integer("flyer_id").notNull().references(() => flyers.id),
+  localId: integer("local_id").notNull().references(() => locales.id),
+  fechaColocacion: timestamp("fecha_colocacion").defaultNow(),
+  cantidad: integer("cantidad"),
+  codigo: text("codigo").notNull().unique(), // para QR/barra
+});
+
+export const escaneos = pgTable("escaneos", {
+  id: serial("id").primaryKey(),
+  flyerLocalId: integer("flyer_local_id").notNull().references(() => flyerLocales.id),
+  fecha: timestamp("fecha").defaultNow(),
+  clienteId: text("cliente_id"), // opcional, si se quiere identificar cliente
+  userAgent: text("user_agent"),
+  ip: text("ip"),
+});
+
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   password: true,
