@@ -23,7 +23,7 @@ export default function AdminFlyers() {
   const [qr, setQr] = useState<string | null>(null);
   const [scanUrl, setScanUrl] = useState<string | null>(null);
   const [form, setForm] = useState<any>({ nombre: '', descripcion: '', promocion: '' });
-  const [localForm, setLocalForm] = useState<any>({ nombre: '', direccion: '', contacto: '' });
+  const [localForm, setLocalForm] = useState<any>({ nombre: '', direccion: '', contacto: '', web: '' });
   const [asignForm, setAsignForm] = useState<any>({ flyerId: '', localId: '', cantidad: 1 });
   const [loading, setLoading] = useState(false);
   const token = localStorage.getItem('adminToken');
@@ -81,6 +81,8 @@ export default function AdminFlyers() {
     setLoading(false);
   }
   async function handleDeleteFlyer(id: number) {
+    const asignado = asignaciones.some(a => a.flyerId === id);
+    if (asignado && !window.confirm('Este flyer tiene asignaciones activas. ¿Seguro que deseas eliminarlo? Se eliminarán también las asignaciones.')) return;
     setLoading(true);
     await fetch(`/api/admin/flyers/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
     fetchFlyers();
@@ -96,11 +98,13 @@ export default function AdminFlyers() {
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       body: JSON.stringify(localForm)
     });
-    setLocalForm({ nombre: '', direccion: '', contacto: '' });
+    setLocalForm({ nombre: '', direccion: '', contacto: '', web: '' });
     fetchLocales();
     setLoading(false);
   }
   async function handleDeleteLocal(id: number) {
+    const asignado = asignaciones.some(a => a.localId === id);
+    if (asignado && !window.confirm('Este local tiene asignaciones activas. ¿Seguro que deseas eliminarlo? Se eliminarán también las asignaciones.')) return;
     setLoading(true);
     await fetch(`/api/admin/locales/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
     fetchLocales();
@@ -128,6 +132,9 @@ export default function AdminFlyers() {
 
   return (
     <div className="min-h-screen bg-blue-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-end">
+        <Button onClick={() => window.location.href = '/admin/dashboard'} className="bg-blue-600 text-white">Volver a Dashboard</Button>
+      </div>
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex space-x-2 pt-6">
@@ -150,13 +157,13 @@ export default function AdminFlyers() {
                 <Button type="submit" disabled={loading}>Crear</Button>
               </form>
               <table className="w-full bg-white rounded shadow">
-                <thead><tr><th>Nombre</th><th>Descripción</th><th>Promoción</th><th></th></tr></thead>
+                <thead><tr><th className="text-black">Nombre</th><th className="text-black">Descripción</th><th className="text-black">Promoción</th><th></th></tr></thead>
                 <tbody>
                   {flyers.map(f => (
                     <tr key={f.id} className="border-b">
-                      <td>{f.nombre}</td>
-                      <td>{f.descripcion}</td>
-                      <td>{f.promocion}</td>
+                      <td className="text-black">{f.nombre}</td>
+                      <td className="text-black">{f.descripcion}</td>
+                      <td className="text-black">{f.promocion}</td>
                       <td><Button variant="destructive" onClick={() => handleDeleteFlyer(f.id)} disabled={loading}>Eliminar</Button></td>
                     </tr>
                   ))}
@@ -173,16 +180,18 @@ export default function AdminFlyers() {
                 <Input placeholder="Nombre" value={localForm.nombre} onChange={e => setLocalForm((f: any) => ({ ...f, nombre: e.target.value }))} required />
                 <Input placeholder="Dirección" value={localForm.direccion} onChange={e => setLocalForm((f: any) => ({ ...f, direccion: e.target.value }))} />
                 <Input placeholder="Contacto" value={localForm.contacto} onChange={e => setLocalForm((f: any) => ({ ...f, contacto: e.target.value }))} />
+                <Input placeholder="Web o Red Social" value={localForm.web || ''} onChange={e => setLocalForm((f: any) => ({ ...f, web: e.target.value }))} />
                 <Button type="submit" disabled={loading}>Crear</Button>
               </form>
               <table className="w-full bg-white rounded shadow">
-                <thead><tr><th>Nombre</th><th>Dirección</th><th>Contacto</th><th></th></tr></thead>
+                <thead><tr><th className="text-black">Nombre</th><th className="text-black">Dirección</th><th className="text-black">Contacto</th><th className="text-black">Web/Red</th><th></th></tr></thead>
                 <tbody>
                   {locales.map(l => (
                     <tr key={l.id} className="border-b">
-                      <td>{l.nombre}</td>
-                      <td>{l.direccion}</td>
-                      <td>{l.contacto}</td>
+                      <td className="text-black">{l.nombre}</td>
+                      <td className="text-black">{l.direccion}</td>
+                      <td className="text-black">{l.contacto}</td>
+                      <td className="text-black">{l.web || ''}</td>
                       <td><Button variant="destructive" onClick={() => handleDeleteLocal(l.id)} disabled={loading}>Eliminar</Button></td>
                     </tr>
                   ))}

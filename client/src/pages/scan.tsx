@@ -61,21 +61,21 @@ export default function ScanPage() {
     <div className="min-h-screen flex items-center justify-center bg-gradient-main">
       <Card className="max-w-lg w-full mx-4">
         <CardHeader>
-          <CardTitle className="text-2xl text-center">¡Felicidades! 🎉</CardTitle>
+          <CardTitle className="text-2xl text-center text-black">¡Felicidades! 🎉</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="text-center mb-6">
             <div className="text-4xl font-bold text-green-600 mb-2">{data.descuento} OFF</div>
-            <div className="text-lg mb-2">{data.promocion}</div>
-            <div className="text-md text-neutral mb-2">Local: <b>{data.local}</b></div>
-            <div className="text-md text-neutral mb-2">Campaña: <b>{data.flyer}</b></div>
+            <div className="text-lg mb-2 text-black">{data.promocion}</div>
+            <div className="text-md text-blue-900 mb-2">Local: <b>{data.local}</b></div>
+            <div className="text-md text-blue-900 mb-2">Campaña: <b>{data.flyer}</b></div>
           </div>
           <div className="flex flex-col items-center mb-6">
             <div className="bg-blue-100 text-blue-900 rounded-lg px-6 py-4 text-xl font-mono mb-2 select-all">
               {data.codigoCliente}
             </div>
             <Button onClick={handleCopy} className="mb-2">{copied ? '¡Copiado!' : 'Copiar código'}</Button>
-            <div className="text-xs text-neutral mb-2">Guarda este código o haz un screenshot. Preséntalo en el local para canjear tu promoción.</div>
+            <div className="text-xs text-blue-900 mb-2">Guarda este código o haz un screenshot. Preséntalo en el local para canjear tu promoción.</div>
           </div>
           <Button asChild className="w-full bg-green-600 hover:bg-green-700 text-white text-lg">
             <a href={data.urlLocal} target="_blank" rel="noopener noreferrer">Ir al sitio/red social del local</a>

@@ -155,6 +155,8 @@ export class DatabaseStorage implements IStorage {
     return flyer || undefined;
   }
   async deleteFlyer(id: number): Promise<void> {
+    // Eliminar asignaciones primero
+    await db.delete(flyerLocales).where(eq(flyerLocales.flyerId, id));
     await db.delete(flyers).where(eq(flyers.id, id));
   }
 
@@ -172,9 +174,11 @@ export class DatabaseStorage implements IStorage {
   }
   async updateLocal(id: number, updates: any): Promise<any | undefined> {
     const [local] = await db.update(locales).set(updates).where(eq(locales.id, id)).returning() as any[];
-    return local || undefined;
+    return local;
   }
   async deleteLocal(id: number): Promise<void> {
+    // Eliminar asignaciones primero
+    await db.delete(flyerLocales).where(eq(flyerLocales.localId, id));
     await db.delete(locales).where(eq(locales.id, id));
   }
 
