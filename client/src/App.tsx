@@ -1,16 +1,9 @@
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import Home from "@/pages/home";
-import NotFound from "@/pages/not-found";
-import AdminLogin from '@/pages/admin-login';
-import AdminInquiries from '@/pages/admin-inquiries';
-import Dashboard from '@/pages/dashboard';
-import AnalyticsPage from '@/pages/analytics';
 import { useAnalytics } from "./hooks/useAnalytics";
-import { useEffect, useState } from "react";
+import { useEffect, useState, ReactNode } from "react";
 
 // Forzar redeploy Railway
 
@@ -22,7 +15,11 @@ declare global {
   }
 }
 
-function App() {
+interface AppProps {
+  children: ReactNode;
+}
+
+function App({ children }: AppProps) {
   const [cookiesAccepted, setCookiesAccepted] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -54,16 +51,7 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <Router>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/admin" element={<AdminLogin />} />
-            <Route path="/admin/inquiries" element={<AdminInquiries />} />
-            <Route path="/admin/dashboard" element={<Dashboard />} />
-            <Route path="/admin/analytics" element={<AnalyticsPage />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </Router>
+        {children}
         <Toaster />
       </TooltipProvider>
     </QueryClientProvider>
