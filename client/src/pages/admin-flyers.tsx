@@ -28,6 +28,12 @@ export default function AdminFlyers() {
   const [loading, setLoading] = useState(false);
   const token = localStorage.getItem('adminToken');
 
+  // Filtros para reportes
+  const [filtroFlyer, setFiltroFlyer] = useState('');
+  const [filtroLocal, setFiltroLocal] = useState('');
+  const [filtroDesde, setFiltroDesde] = useState('');
+  const [filtroHasta, setFiltroHasta] = useState('');
+
   // Fetch data
   useEffect(() => { if (tab === 'flyers') fetchFlyers(); }, [tab]);
   useEffect(() => { if (tab === 'locales') fetchLocales(); }, [tab]);
@@ -50,7 +56,12 @@ export default function AdminFlyers() {
   }
   async function fetchReportes() {
     setLoading(true);
-    const res = await fetch('/api/admin/reportes', { headers: { Authorization: `Bearer ${token}` } });
+    const params = new URLSearchParams();
+    if (filtroFlyer) params.append('flyerId', filtroFlyer);
+    if (filtroLocal) params.append('localId', filtroLocal);
+    if (filtroDesde) params.append('desde', filtroDesde);
+    if (filtroHasta) params.append('hasta', filtroHasta);
+    const res = await fetch(`/api/admin/reportes?${params.toString()}`, { headers: { Authorization: `Bearer ${token}` } });
     const data = await res.json();
     setReportes(data.reportes || []);
     setLoading(false);
@@ -210,8 +221,29 @@ export default function AdminFlyers() {
           <Card className="mb-8">
             <CardHeader><CardTitle>Reportes de Escaneos</CardTitle></CardHeader>
             <CardContent>
-              <table className="w-full bg-white rounded shadow">
-                <thead><tr><th>Flyer</th><th>Local</th><th>Cantidad</th><th>Total Escaneos</th></tr></thead>
+              <form className="flex flex-wrap gap-2 mb-4 items-end">
+                <select value={filtroFlyer} onChange={e => setFiltroFlyer(e.target.value)} className="border rounded px-2 py-1">
+                  <option value="">Todos los Flyers</option>
+                  {flyers.map((f: any) => <option key={f.id} value={f.id}>{f.nombre}</option>)}
+                </select>
+                <select value={filtroLocal} onChange={e => setFiltroLocal(e.target.value)} className="border rounded px-2 py-1">
+                  <option value="">Todos los Locales</option>
+                  {locales.map((l: any) => <option key={l.id} value={l.id}>{l.nombre}</option>)}
+                </select>
+                <Input type="date" value={filtroDesde} onChange={e => setFiltroDesde(e.target.value)} placeholder="Desde" />
+                <Input type="date" value={filtroHasta} onChange={e => setFiltroHasta(e.target.value)} placeholder="Hasta" />
+                <Button type="button" onClick={fetchReportes} disabled={loading}>Filtrar</Button>
+                <Button type="button" onClick={async () => {
+                  const params = new URLSearchParams();
+                  if (filtroFlyer) params.append('flyerId', filtroFlyer);
+                  if (filtroLocal) params.append('localId', filtroLocal);
+                  if (filtroDesde) params.append('desde', filtroDesde);
+                  if (filtroHasta) params.append('hasta', filtroHasta);
+                  window.open(`/api/admin/export-analytics?${params.toString()}`, '_blank');
+                }} variant="outline">Descargar Excel</Button>
+              </form>
+              <table className="w-full bg-white rounded shadow text-xs">
+                <thead><tr><th>Flyer</th><th>Local</th><th>Cantidad</th><th>Total Escaneos</th><th>Detalles</th></tr></thead>
                 <tbody>
                   {reportes.map(r => (
                     <tr key={r.flyerLocal.id} className="border-b">
@@ -219,6 +251,26 @@ export default function AdminFlyers() {
                       <td>{locales.find(l => l.id === r.flyerLocal.localId)?.nombre || r.flyerLocal.localId}</td>
                       <td>{r.flyerLocal.cantidad}</td>
                       <td>{r.totalEscaneos}</td>
+                      <td>
+                        {r.escaneos && r.escaneos.length > 0 ? (
+                          <details>
+                            <summary>Ver</summary>
+                            <table className="min-w-[400px] text-xs mt-2">
+                              <thead><tr><th>Fecha</th><th>Código Cliente</th><th>IP</th><th>User Agent</th></tr></thead>
+                              <tbody>
+                                {r.escaneos.map((e: any, i: number) => (
+                                  <tr key={i}>
+                                    <td>{e.fecha ? new Date(e.fecha).toLocaleString() : ''}</td>
+                                    <td>{e.codigoCliente || ''}</td>
+                                    <td>{e.ip || ''}</td>
+                                    <td>{e.userAgent ? e.userAgent.substring(0, 30) : ''}</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </details>
+                        ) : '—'}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

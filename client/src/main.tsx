@@ -8,6 +8,7 @@ import AdminInquiries from './pages/admin-inquiries';
 import AnalyticsPage from './pages/analytics';
 import Home from './pages/home';
 import NotFound from './pages/not-found';
+import ScanPage from './pages/scan';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
 createRoot(document.getElementById("root")!).render(
@@ -20,6 +21,7 @@ createRoot(document.getElementById("root")!).render(
         <Route path="/admin/analytics" element={<AnalyticsPage />} />
         <Route path="/admin" element={<AdminLogin />} />
         <Route path="/" element={<Home />} />
+        <Route path="/scan/:codigo" element={<ScanPage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </App>

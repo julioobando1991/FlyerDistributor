@@ -679,8 +679,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     // Generar código único para QR
     const codigo = `FLYER-${flyerId}-LOCAL-${localId}-${Date.now()}`;
     const flyerLocal = await storage.assignFlyerToLocal({ flyerId, localId, cantidad, codigo });
-    // Generar QR (URL de escaneo)
-    const scanUrl = `${process.env.PUBLIC_URL || "http://localhost:5000"}/scan/${flyerLocal.codigo}`;
+    // Usa la URL pública de Railway
+    const publicUrl = "https://flyerdistribucion-production.up.railway.app";
+    const scanUrl = `${publicUrl}/scan/${flyerLocal.codigo}`;
     const qr = await QRCode.toDataURL(scanUrl);
     res.json({ success: true, flyerLocal, qr, scanUrl });
   });
@@ -691,11 +692,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     const flyerLocals = await storage.getFlyerLocales();
     const flyerLocal = flyerLocals.find(f => f.codigo === req.params.codigo);
     if (!flyerLocal) return res.status(404).json({ success: false, message: "Código no encontrado" });
+    // Obtener info de flyer y local
+    const flyer = await storage.getFlyerById(flyerLocal.flyerId);
+    const local = await storage.getLocalById(flyerLocal.localId);
+    // Generar código único de cliente
+    const codigoCliente = `PROMO-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
     // Registrar escaneo
     const ip = req.headers["x-forwarded-for"] || req.socket.remoteAddress || null;
     const userAgent = req.headers["user-agent"] || null;
-    const scan = await storage.registerScan({ flyerLocalId: flyerLocal.id, userAgent, ip });
-    res.json({ success: true, scan, promocion: flyerLocal.promocion });
+    await storage.registerScan({ flyerLocalId: flyerLocal.id, userAgent, ip, codigoCliente });
+    // Retornar datos completos
+    res.json({
+      success: true,
+      promocion: flyerLocal.promocion || flyer?.promocion || "Descuento especial",
+      local: local?.nombre || "Local participante",
+      flyer: flyer?.nombre || "Campaña",
+      descuento: flyerLocal.promocion || flyer?.promocion || "10%",
+      urlLocal: local?.contacto || "https://www.instagram.com/",
+      codigoCliente
+    });
   });
 
   // --- REPORTES (protegido) ---
