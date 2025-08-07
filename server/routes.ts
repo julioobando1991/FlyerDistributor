@@ -687,41 +687,245 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // --- ESCANEO (público) ---
-  app.post("/api/scan/:codigo", async (req, res) => {
-    // Busca el flyerLocal por código
+// ... existing code ...
+
+// --- ESCANEO (público) ---
+app.post("/api/scan/:codigo", async (req, res) => {
+  try {
+    const { latitud, longitud, precision } = req.body;
+    const codigo = req.params.codigo;
+    
+    // Buscar por código de flyer-local o código de campaña
     const flyerLocals = await storage.getFlyerLocales();
-    const flyerLocal = flyerLocals.find(f => f.codigo === req.params.codigo);
-    if (!flyerLocal) return res.status(404).json({ success: false, message: "Código no encontrado" });
-    // Obtener info de flyer y local
-    const flyer = await storage.getFlyerById(flyerLocal.flyerId);
-    const local = await storage.getLocalById(flyerLocal.localId);
+    const flyerLocal = flyerLocals.find(f => f.codigo === codigo || f.codigoSecundario === codigo);
+    
+    let flyer, local, flyerId, localId, flyerLocalId;
+    let metodoIdentificacion = 'desconocido';
+    
+    // Si encontramos una asignación directa flyer-local
+    if (flyerLocal) {
+      flyerLocalId = flyerLocal.id;
+      flyerId = flyerLocal.flyerId;
+      localId = flyerLocal.localId;
+      flyer = await storage.getFlyerById(flyerId);
+      local = await storage.getLocalById(localId);
+      
+      // Determinar método de identificación
+      if (flyerLocal.codigoSecundario === codigo) {
+        metodoIdentificacion = 'codigo_secundario';
+      } else {
+        metodoIdentificacion = 'asignacion_directa';
+      }
+    } else {
+      // Buscar si es un código de campaña
+      const flyers = await storage.getFlyers();
+      flyer = flyers.find(f => f.codigoCampana === codigo);
+      
+      if (!flyer) {
+        return res.status(404).json({ success: false, message: "Código no encontrado" });
+      }
+      
+      flyerId = flyer.id;
+      metodoIdentificacion = 'campana';
+      
+      // Si tenemos coordenadas, intentar identificar el local por geolocalización
+      if (latitud && longitud) {
+        const locales = await storage.getLocales();
+        const localesConGeo = locales.filter(l => l.latitud && l.longitud && l.radio);
+        
+        // Encontrar el local más cercano dentro del radio configurado
+        let localMasCercano = null;
+        let distanciaMinima = Infinity;
+        
+        for (const l of localesConGeo) {
+          const distancia = calcularDistancia(latitud, longitud, l.latitud, l.longitud);
+          if (distancia <= l.radio && distancia < distanciaMinima) {
+            distanciaMinima = distancia;
+            localMasCercano = l;
+          }
+        }
+        
+        if (localMasCercano) {
+          local = localMasCercano;
+          localId = localMasCercano.id;
+          metodoIdentificacion = 'geo';
+        }
+      }
+      
+      // Si no pudimos identificar el local por geo, devolver lista para selección manual
+      if (!local) {
+        // Obtener locales asociados a este flyer
+        const localesDelFlyer = await storage.getLocalesByFlyerId(flyerId);
+        
+        return res.json({
+          success: true,
+          requiresLocalSelection: true,
+          flyer: {
+            id: flyer.id,
+            nombre: flyer.nombre,
+            promocion: flyer.promocion
+          },
+          locales: localesDelFlyer.map(l => ({
+            id: l.id,
+            nombre: l.nombre,
+            direccion: l.direccion
+          }))
+        });
+      }
+    }
+    
     // Generar código único de cliente
     const codigoCliente = `PROMO-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+    
     // Registrar escaneo
     const ip = req.headers["x-forwarded-for"] || req.socket.remoteAddress || null;
     const userAgent = req.headers["user-agent"] || null;
-    await storage.registerScan({ flyerLocalId: flyerLocal.id, userAgent, ip, codigoCliente });
+    
+    await storage.registerScan({
+      flyerLocalId,
+      flyerId,
+      localId,
+      userAgent,
+      ip,
+      latitud,
+      longitud,
+      precision,
+      metodoIdentificacion,
+      localConfirmado: !!localId,
+      clienteId: codigoCliente
+    });
+    
+    // Verificar si se alcanzó alguna meta para notificaciones
+    if (flyer.metaObjetivo) {
+      const totalEscaneos = await storage.countScansByFlyerId(flyerId);
+      if (totalEscaneos >= flyer.metaObjetivo) {
+        await storage.createNotificacion({
+          tipo: 'meta_alcanzada',
+          mensaje: `¡La campaña ${flyer.nombre} ha alcanzado su meta de ${flyer.metaObjetivo} escaneos!`,
+          flyerId
+        });
+      }
+    }
+    
     // Retornar datos completos
     res.json({
       success: true,
-      promocion: flyerLocal.promocion || flyer?.promocion || "Descuento especial",
+      promocion: flyer?.promocion || "Descuento especial",
       local: local?.nombre || "Local participante",
       flyer: flyer?.nombre || "Campaña",
-      descuento: flyerLocal.promocion || flyer?.promocion || "10%",
+      descuento: flyer?.promocion || "10%",
       urlLocal: local?.contacto || "https://www.instagram.com/",
       codigoCliente
     });
-  });
+  } catch (error) {
+    console.error("Error en escaneo:", error);
+    res.status(500).json({ success: false, message: "Error al procesar el escaneo" });
+  }
+});
 
-  // --- REPORTES (protegido) ---
-  app.get("/api/admin/reportes", requireAdminAuth, async (req, res) => {
+// Endpoint para confirmar local manualmente
+app.post("/api/scan/:codigo/confirmar-local", async (req, res) => {
+  try {
+    const { localId, scanId } = req.body;
+    
+    if (!scanId) {
+      // Si no hay ID de escaneo previo, crear uno nuevo
+      const codigo = req.params.codigo;
+      const flyers = await storage.getFlyers();
+      const flyer = flyers.find(f => f.codigoCampana === codigo);
+      
+      if (!flyer) {
+        return res.status(404).json({ success: false, message: "Código no encontrado" });
+      }
+      
+      const local = await storage.getLocalById(Number(localId));
+      if (!local) {
+        return res.status(404).json({ success: false, message: "Local no encontrado" });
+      }
+      
+      // Generar código único de cliente
+      const codigoCliente = `PROMO-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+      
+      // Registrar escaneo
+      const ip = req.headers["x-forwarded-for"] || req.socket.remoteAddress || null;
+      const userAgent = req.headers["user-agent"] || null;
+      
+      const scan = await storage.registerScan({
+        flyerId: flyer.id,
+        localId: Number(localId),
+        userAgent,
+        ip,
+        metodoIdentificacion: 'seleccion_manual',
+        localConfirmado: true,
+        clienteId: codigoCliente
+      });
+      
+      // Retornar datos completos
+      return res.json({
+        success: true,
+        promocion: flyer.promocion || "Descuento especial",
+        local: local.nombre || "Local participante",
+        flyer: flyer.nombre || "Campaña",
+        descuento: flyer.promocion || "10%",
+        urlLocal: local.contacto || "https://www.instagram.com/",
+        codigoCliente
+      });
+    } else {
+      // Actualizar un escaneo existente con el local seleccionado
+      await storage.updateScan(Number(scanId), {
+        localId: Number(localId),
+        metodoIdentificacion: 'seleccion_manual',
+        localConfirmado: true
+      });
+      
+      const scan = await storage.getScanById(Number(scanId));
+      const flyer = await storage.getFlyerById(scan.flyerId);
+      const local = await storage.getLocalById(Number(localId));
+      
+      return res.json({
+        success: true,
+        promocion: flyer.promocion || "Descuento especial",
+        local: local.nombre || "Local participante",
+        flyer: flyer.nombre || "Campaña",
+        descuento: flyer.promocion || "10%",
+        urlLocal: local.contacto || "https://www.instagram.com/",
+        codigoCliente: scan.clienteId
+      });
+    }
+  } catch (error) {
+    console.error("Error al confirmar local:", error);
+    res.status(500).json({ success: false, message: "Error al confirmar local" });
+  }
+});
+
+// Función auxiliar para calcular distancia entre coordenadas (fórmula de Haversine)
+function calcularDistancia(lat1, lon1, lat2, lon2) {
+  const R = 6371e3; // Radio de la tierra en metros
+  const φ1 = lat1 * Math.PI / 180;
+  const φ2 = lat2 * Math.PI / 180;
+  const Δφ = (lat2 - lat1) * Math.PI / 180;
+  const Δλ = (lon2 - lon1) * Math.PI / 180;
+
+  const a = Math.sin(Δφ/2) * Math.sin(Δφ/2) +
+          Math.cos(φ1) * Math.cos(φ2) *
+          Math.sin(Δλ/2) * Math.sin(Δλ/2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+
+  return R * c; // Distancia en metros
+}
+
+// --- REPORTES (protegido) ---
+app.get("/api/admin/reportes", requireAdminAuth, async (req, res) => {
+  try {
     // Filtros: flyerId, localId, desde, hasta
     const { flyerId, localId, desde, hasta } = req.query;
+    
     // Buscar asignaciones
     const flyerLocales = await storage.getFlyerLocales({
       flyerId: flyerId ? Number(flyerId) : undefined,
       localId: localId ? Number(localId) : undefined,
     });
+    
     // Para cada asignación, buscar escaneos
     const reportes = await Promise.all(flyerLocales.map(async (fl) => {
       const escaneos = await storage.getScans({ flyerLocalId: fl.id, fromDate: desde as string, toDate: hasta as string });
@@ -731,7 +935,814 @@ export async function registerRoutes(app: Express): Promise<Server> {
         escaneos,
       };
     }));
+    
+    // Buscar también escaneos por campaña (sin flyerLocalId)
+    if (flyerId) {
+      const escaneosCampana = await storage.getScansByCampaign({
+        flyerId: Number(flyerId),
+        localId: localId ? Number(localId) : undefined,
+        fromDate: desde as string,
+        toDate: hasta as string
+      });
+      
+      // Agrupar por local
+      const escaneosPorLocal = {};
+      for (const escaneo of escaneosCampana) {
+        if (!escaneosPorLocal[escaneo.localId]) {
+          escaneosPorLocal[escaneo.localId] = [];
+        }
+        escaneosPorLocal[escaneo.localId].push(escaneo);
+      }
+      
+      // Agregar a reportes
+      for (const [localIdStr, escaneos] of Object.entries(escaneosPorLocal)) {
+        const localIdNum = Number(localIdStr);
+        const local = await storage.getLocalById(localIdNum);
+        const flyer = await storage.getFlyerById(Number(flyerId));
+        
+        reportes.push({
+          flyerLocal: {
+            flyerId: Number(flyerId),
+            localId: localIdNum,
+            tipo: 'campana'
+          },
+          totalEscaneos: escaneos.length,
+          escaneos,
+          nombreFlyer: flyer?.nombre || 'Desconocido',
+          nombreLocal: local?.nombre || 'Desconocido'
+        });
+      }
+    }
+    
     res.json({ success: true, reportes });
+  } catch (error) {
+    console.error("Error en reportes:", error);
+    res.status(500).json({ success: false, message: "Error al generar reportes" });
+  }
+});
+
+// Endpoint para exportar datos de escaneos en CSV
+app.get("/api/admin/export-scans", requireAdminAuth, async (req, res) => {
+  try {
+    const { flyerId, localId, desde, hasta } = req.query;
+    
+    // Obtener todos los escaneos según filtros
+    const escaneos = await storage.getAllScans({
+      flyerId: flyerId ? Number(flyerId) : undefined,
+      localId: localId ? Number(localId) : undefined,
+      fromDate: desde as string,
+      toDate: hasta as string
+    });
+    
+    // Enriquecer datos para CSV
+    const escaneosProcesados = await Promise.all(escaneos.map(async (e) => {
+      const flyer = e.flyerId ? await storage.getFlyerById(e.flyerId) : null;
+      const local = e.localId ? await storage.getLocalById(e.localId) : null;
+      
+      return {
+        id: e.id,
+        fecha: e.fecha,
+        flyerId: e.flyerId,
+        flyerNombre: flyer?.nombre || 'Desconocido',
+        localId: e.localId,
+        localNombre: local?.nombre || 'Desconocido',
+        clienteId: e.clienteId,
+        ip: e.ip,
+        userAgent: e.userAgent,
+        latitud: e.latitud,
+        longitud: e.longitud,
+        precision: e.precision,
+        metodoIdentificacion: e.metodoIdentificacion,
+        localConfirmado: e.localConfirmado ? 'Sí' : 'No'
+      };
+    }));
+    
+    const parser = new Json2CsvParser();
+    const csv = parser.parse(escaneosProcesados);
+    res.header("Content-Type", "text/csv");
+    res.attachment("escaneos.csv");
+    res.send(csv);
+  } catch (error) {
+    console.error("Error exportando escaneos:", error);
+    res.status(500).json({ success: false, message: "Error al exportar escaneos" });
+  }
+});
+
+// Endpoint para obtener notificaciones
+app.get("/api/admin/notificaciones", requireAdminAuth, async (req, res) => {
+  try {
+    const notificaciones = await storage.getNotificaciones();
+    res.json({ success: true, notificaciones });
+  } catch (error) {
+    console.error("Error obteniendo notificaciones:", error);
+    res.status(500).json({ success: false, message: "Error al obtener notificaciones" });
+  }
+});
+
+// Endpoint para marcar notificación como leída
+app.put("/api/admin/notificaciones/:id", requireAdminAuth, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    await storage.updateNotificacion(id, { leida: true });
+    res.json({ success: true });
+  } catch (error) {
+    console.error("Error actualizando notificación:", error);
+    res.status(500).json({ success: false, message: "Error al actualizar notificación" });
+  }
+});
+
+// ... existing code ...// ... existing code ...
+
+// --- ESCANEO (público) ---
+app.post("/api/scan/:codigo", async (req, res) => {
+  try {
+    const codigo = req.params.codigo;
+    const { lat, lng, accuracy } = req.body; // Coordenadas del usuario
+    
+    // Generar código único de cliente
+    const codigoCliente = `PROMO-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+    const ip = req.headers["x-forwarded-for"] || req.socket.remoteAddress || null;
+    const userAgent = req.headers["user-agent"] || null;
+    
+    // Verificar si es un código de campaña o un código específico de flyer-local
+    const flyer = await storage.getFlyerByCampaignCode(codigo);
+    
+    if (flyer) {
+      // Es un código de campaña
+      let localId = null;
+      let metodoIdentificacion = 'campana';
+      
+      // Si tenemos coordenadas, intentamos identificar el local más cercano
+      if (lat && lng) {
+        const nearbyLocales = await storage.findNearbyLocales(lat, lng, 500); // 500m de radio
+        
+        if (nearbyLocales.length > 0) {
+          // Encontramos al menos un local cercano
+          localId = nearbyLocales[0].id;
+          metodoIdentificacion = 'geo';
+        }
+      }
+      
+      // Registrar el escaneo con la información que tenemos
+      const scanData = {
+        flyerId: flyer.id,
+        localId,
+        latitud: lat || null,
+        longitud: lng || null,
+        precision: accuracy || null,
+        clienteId: codigoCliente,
+        userAgent,
+        ip,
+        metodoIdentificacion,
+        localConfirmado: !!localId // true si identificamos un local
+      };
+      
+      await storage.registerScan(scanData);
+      
+      // Si no pudimos identificar el local, devolvemos información para que el usuario lo seleccione
+      if (!localId) {
+        const locales = await storage.getLocales();
+        return res.json({
+          success: true,
+          requiresLocalSelection: true,
+          flyer: flyer,
+          locales: locales,
+          codigoCliente,
+          scanId: scanData.id
+        });
+      }
+      
+      // Si identificamos el local, devolvemos la información completa
+      const local = await storage.getLocalById(localId);
+      return res.json({
+        success: true,
+        promocion: flyer.promocion || "Descuento especial",
+        local: local?.nombre || "Local participante",
+        flyer: flyer.nombre || "Campaña",
+        descuento: flyer.promocion || "10%",
+        urlLocal: local?.contacto || "https://www.instagram.com/",
+        codigoCliente
+      });
+    } else {
+      // Es un código específico de flyer-local
+      const flyerLocals = await storage.getFlyerLocales();
+      const flyerLocal = flyerLocals.find(f => f.codigo === codigo);
+      
+      if (!flyerLocal) return res.status(404).json({ success: false, message: "Código no encontrado" });
+      
+      // Obtener info de flyer y local
+      const flyer = await storage.getFlyerById(flyerLocal.flyerId);
+      const local = await storage.getLocalById(flyerLocal.localId);
+      
+      // Registrar escaneo
+      await storage.registerScan({ 
+        flyerLocalId: flyerLocal.id,
+        flyerId: flyerLocal.flyerId,
+        localId: flyerLocal.localId,
+        userAgent, 
+        ip, 
+        clienteId: codigoCliente,
+        latitud: lat || null,
+        longitud: lng || null,
+        precision: accuracy || null,
+        metodoIdentificacion: 'qr_directo',
+        localConfirmado: true
+      });
+      
+      // Retornar datos completos
+      res.json({
+        success: true,
+        promocion: flyerLocal.promocion || flyer?.promocion || "Descuento especial",
+        local: local?.nombre || "Local participante",
+        flyer: flyer?.nombre || "Campaña",
+        descuento: flyerLocal.promocion || flyer?.promocion || "10%",
+        urlLocal: local?.contacto || "https://www.instagram.com/",
+        codigoCliente
+      });
+    }
+  } catch (error) {
+    console.error("Error en escaneo:", error);
+    res.status(500).json({ success: false, message: "Error al procesar el escaneo" });
+  }
+});
+
+// Endpoint para confirmar local manualmente
+app.post("/api/scan/:codigo/confirmar-local", async (req, res) => {
+  try {
+    const { scanId, localId } = req.body;
+    
+    if (!scanId || !localId) {
+      return res.status(400).json({ success: false, message: "Faltan datos requeridos" });
+    }
+    
+    // Actualizar el escaneo con el local seleccionado
+    await db.update(escaneos)
+      .set({ 
+        localId: localId,
+        localConfirmado: true,
+        metodoIdentificacion: 'manual'
+      })
+      .where(eq(escaneos.id, scanId));
+    
+    // Obtener información actualizada
+    const scan = await db.select().from(escaneos).where(eq(escaneos.id, scanId)).limit(1);
+    const flyer = await storage.getFlyerById(scan[0].flyerId);
+    const local = await storage.getLocalById(localId);
+    
+    // Retornar datos completos
+    res.json({
+      success: true,
+      promocion: flyer?.promocion || "Descuento especial",
+      local: local?.nombre || "Local participante",
+      flyer: flyer?.nombre || "Campaña",
+      descuento: flyer?.promocion || "10%",
+      urlLocal: local?.contacto || "https://www.instagram.com/",
+      codigoCliente: scan[0].clienteId
+    });
+  } catch (error) {
+    console.error("Error al confirmar local:", error);
+    res.status(500).json({ success: false, message: "Error al confirmar el local" });
+  }
+});
+
+// --- REPORTES (protegido) ---
+app.get("/api/admin/reportes", requireAdminAuth, async (req, res) => {
+  try {
+    // Filtros: flyerId, localId, desde, hasta, metodoIdentificacion
+    const { flyerId, localId, desde, hasta, metodoIdentificacion } = req.query;
+    
+    // Obtener todos los escaneos que coincidan con los filtros
+    const scans = await storage.getScans({
+      flyerId: flyerId ? Number(flyerId) : undefined,
+      localId: localId ? Number(localId) : undefined,
+      fromDate: desde as string,
+      toDate: hasta as string,
+      metodoIdentificacion: metodoIdentificacion as string
+    });
+    
+    // Agrupar por combinación de flyer-local
+    const reportesPorLocal = {};
+    
+    for (const scan of scans) {
+      const key = `${scan.flyerId}-${scan.localId}`;
+      
+      if (!reportesPorLocal[key]) {
+        reportesPorLocal[key] = {
+          flyerId: scan.flyerId,
+          localId: scan.localId,
+          totalEscaneos: 0,
+          escaneos: []
+        };
+      }
+      
+      reportesPorLocal[key].totalEscaneos++;
+      reportesPorLocal[key].escaneos.push(scan);
+    }
+    
+    // Convertir a array para la respuesta
+    const reportes = Object.values(reportesPorLocal);
+    
+    // Obtener información de flyers y locales para enriquecer la respuesta
+    const flyersData = await storage.getFlyers();
+    const localesData = await storage.getLocales();
+    
+    // Añadir nombres de flyers y locales
+    for (const reporte of reportes) {
+      reporte.flyer = flyersData.find(f => f.id === reporte.flyerId);
+      reporte.local = localesData.find(l => l.id === reporte.localId);
+    }
+    
+    res.json({ success: true, reportes });
+  } catch (error) {
+    console.error("Error en reportes:", error);
+    res.status(500).json({ success: false, message: "Error al generar reportes" });
+  }
+});
+
+// Endpoint para exportar datos detallados de escaneos
+app.get("/api/admin/export-scans", requireAdminAuth, async (req, res) => {
+  try {
+    // Filtros: flyerId, localId, desde, hasta, metodoIdentificacion
+    const { flyerId, localId, desde, hasta, metodoIdentificacion } = req.query;
+    
+    // Obtener todos los escaneos que coincidan con los filtros
+    const scans = await storage.getScans({
+      flyerId: flyerId ? Number(flyerId) : undefined,
+      localId: localId ? Number(localId) : undefined,
+      fromDate: desde as string,
+      toDate: hasta as string,
+      metodoIdentificacion: metodoIdentificacion as string
+    });
+    
+    // Obtener información de flyers y locales
+    const flyersData = await storage.getFlyers();
+    const localesData = await storage.getLocales();
+    
+    // Preparar datos para CSV
+    const csvData = scans.map(scan => {
+      const flyer = flyersData.find(f => f.id === scan.flyerId);
+      const local = localesData.find(l => l.id === scan.localId);
+      
+      return {
+        ID: scan.id,
+        Fecha: new Date(scan.fecha).toLocaleString('es-ES'),
+        Flyer: flyer ? flyer.nombre : 'Desconocido',
+        Local: local ? local.nombre : 'Desconocido',
+        'Código Cliente': scan.clienteId || '',
+        'Método Identificación': scan.metodoIdentificacion || '',
+        'Local Confirmado': scan.localConfirmado ? 'Sí' : 'No',
+        Latitud: scan.latitud || '',
+        Longitud: scan.longitud || '',
+        Precisión: scan.precision ? `${scan.precision}m` : '',
+        IP: scan.ip || '',
+        'User Agent': scan.userAgent || ''
+      };
+    });
+    
+    // Generar CSV
+    const parser = new Parser({ header: true });
+    const csv = parser.parse(csvData);
+    
+    // Enviar como archivo descargable
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader('Content-Disposition', `attachment; filename=escaneos_${new Date().toISOString().split('T')[0]}.csv`);
+    res.send(csv);
+  } catch (error) {
+    console.error("Error en exportación:", error);
+    res.status(500).json({ success: false, message: "Error al exportar datos" });
+  }
+});
+
+// ... existing code ...  app.post("/api/scan/:codigo", async (req, res) => {
+    // Obtener datos de geolocalización del cliente (si están disponibles)
+    const { latitud, longitud, precision } = req.body;
+    
+    // Busca el flyerLocal por código
+    const flyerLocals = await storage.getFlyerLocales();
+    const flyerLocal = flyerLocals.find(f => f.codigo === req.params.codigo);
+    
+    // Variables para el flujo de campaña
+    let flyer = null;
+    let local = null;
+    let flyerId = null;
+    let localId = null;
+    let metodoIdentificacion = 'codigo_unico';
+    
+    // Verificar si es un código de campaña o un código específico de local
+    if (!flyerLocal) {
+      // Podría ser un código de campaña
+      const flyers = await storage.getFlyers();
+      flyer = flyers.find(f => f.codigoCampana === req.params.codigo);
+      
+      if (!flyer) return res.status(404).json({ success: false, message: "Código no encontrado" });
+      
+      flyerId = flyer.id;
+      
+      // Intentar identificar el local por geolocalización
+      if (latitud && longitud) {
+        const locales = await storage.getLocales();
+        // Encontrar el local más cercano dentro del radio configurado
+        let localMasCercano = null;
+        let distanciaMinima = Infinity;
+        
+        for (const loc of locales) {
+          if (loc.latitud && loc.longitud) {
+            const distancia = calcularDistancia(
+              parseFloat(latitud), 
+              parseFloat(longitud), 
+              parseFloat(loc.latitud), 
+              parseFloat(loc.longitud)
+            );
+            
+            if (distancia < distanciaMinima) {
+              distanciaMinima = distancia;
+              localMasCercano = loc;
+            }
+          }
+        }
+        
+        // Si encontramos un local cercano dentro del radio configurado
+        if (localMasCercano && distanciaMinima <= (localMasCercano.radio || 100)) {
+          local = localMasCercano;
+          localId = local.id;
+          metodoIdentificacion = 'geo';
+        } else {
+          // No se pudo identificar el local automáticamente
+          // Devolver la lista de locales para selección manual
+          return res.json({
+            success: true,
+            requiresLocalSelection: true,
+            promocion: flyer.promocion || "Descuento especial",
+            flyer: flyer.nombre || "Campaña",
+            locales: locales.map(l => ({ id: l.id, nombre: l.nombre, direccion: l.direccion })),
+            codigo: req.params.codigo
+          });
+        }
+      } else {
+        // Sin geolocalización, requerir selección manual
+        const locales = await storage.getLocales();
+        return res.json({
+          success: true,
+          requiresLocalSelection: true,
+          promocion: flyer.promocion || "Descuento especial",
+          flyer: flyer.nombre || "Campaña",
+          locales: locales.map(l => ({ id: l.id, nombre: l.nombre, direccion: l.direccion })),
+          codigo: req.params.codigo
+        });
+      }
+    } else {
+      // Es un código específico de local
+      flyer = await storage.getFlyerById(flyerLocal.flyerId);
+      local = await storage.getLocalById(flyerLocal.localId);
+      flyerId = flyerLocal.flyerId;
+      localId = flyerLocal.localId;
+    }
+    
+    // Generar código único de cliente
+    const codigoCliente = `PROMO-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+    
+    // Registrar escaneo
+    const ip = req.headers["x-forwarded-for"] || req.socket.remoteAddress || null;
+    const userAgent = req.headers["user-agent"] || null;
+    
+    const datosEscaneo = {
+      flyerLocalId: flyerLocal ? flyerLocal.id : null,
+      flyerId,
+      localId,
+      localConfirmado: metodoIdentificacion !== 'manual',
+      userAgent,
+      ip,
+      codigoCliente,
+      latitud: latitud || null,
+      longitud: longitud || null,
+      precision: precision || null,
+      metodoIdentificacion
+    };
+    
+    await storage.registerScan(datosEscaneo);
+    
+    // Verificar si se alcanzó algún umbral para notificaciones
+    await verificarUmbralesEscaneo(flyerId, localId);
+    
+    // Retornar datos completos
+    res.json({
+      success: true,
+      promocion: flyerLocal?.promocion || flyer?.promocion || "Descuento especial",
+      local: local?.nombre || "Local participante",
+      flyer: flyer?.nombre || "Campaña",
+      descuento: flyerLocal?.promocion || flyer?.promocion || "10%",
+      urlLocal: local?.contacto || "https://www.instagram.com/",
+      codigoCliente
+    });
+  });
+  
+  // Endpoint para confirmar local manualmente
+  app.post("/api/scan/:codigo/confirmar-local", async (req, res) => {
+    const { localId } = req.body;
+    const { latitud, longitud, precision } = req.body;
+    
+    if (!localId) {
+      return res.status(400).json({ success: false, message: "Se requiere seleccionar un local" });
+    }
+    
+    // Buscar el flyer por código de campaña
+    const flyers = await storage.getFlyers();
+    const flyer = flyers.find(f => f.codigoCampana === req.params.codigo);
+    
+    if (!flyer) {
+      return res.status(404).json({ success: false, message: "Código no encontrado" });
+    }
+    
+    const local = await storage.getLocalById(parseInt(localId));
+    
+    if (!local) {
+      return res.status(404).json({ success: false, message: "Local no encontrado" });
+    }
+    
+    // Generar código único de cliente
+    const codigoCliente = `PROMO-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+    
+    // Registrar escaneo
+    const ip = req.headers["x-forwarded-for"] || req.socket.remoteAddress || null;
+    const userAgent = req.headers["user-agent"] || null;
+    
+    const datosEscaneo = {
+      flyerId: flyer.id,
+      localId: local.id,
+      localConfirmado: true,
+      userAgent,
+      ip,
+      codigoCliente,
+      latitud: latitud || null,
+      longitud: longitud || null,
+      precision: precision || null,
+      metodoIdentificacion: 'manual'
+    };
+    
+    await storage.registerScan(datosEscaneo);
+    
+    // Verificar si se alcanzó algún umbral para notificaciones
+    await verificarUmbralesEscaneo(flyer.id, local.id);
+    
+    // Retornar datos completos
+    res.json({
+      success: true,
+      promocion: flyer.promocion || "Descuento especial",
+      local: local.nombre || "Local participante",
+      flyer: flyer.nombre || "Campaña",
+      descuento: flyer.promocion || "10%",
+      urlLocal: local.contacto || "https://www.instagram.com/",
+      codigoCliente
+    });
+  });
+  
+  // Función auxiliar para calcular distancia entre coordenadas
+  function calcularDistancia(lat1, lon1, lat2, lon2) {
+    const R = 6371e3; // Radio de la tierra en metros
+    const φ1 = lat1 * Math.PI/180;
+    const φ2 = lat2 * Math.PI/180;
+    const Δφ = (lat2-lat1) * Math.PI/180;
+    const Δλ = (lon2-lon1) * Math.PI/180;
+
+    const a = Math.sin(Δφ/2) * Math.sin(Δφ/2) +
+              Math.cos(φ1) * Math.cos(φ2) *
+              Math.sin(Δλ/2) * Math.sin(Δλ/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+
+    return R * c; // Distancia en metros
+  }
+  
+  // Función para verificar umbrales de escaneos y generar notificaciones
+  async function verificarUmbralesEscaneo(flyerId, localId) {
+    // Umbrales configurados
+    const UMBRAL_DIARIO = 10;
+    const UMBRAL_SEMANAL = 50;
+    const UMBRAL_MENSUAL = 200;
+    
+    const ahora = new Date();
+    const haceUnDia = new Date(ahora);
+    haceUnDia.setDate(ahora.getDate() - 1);
+    
+    const haceUnaSemana = new Date(ahora);
+    haceUnaSemana.setDate(ahora.getDate() - 7);
+    
+    const haceUnMes = new Date(ahora);
+    haceUnMes.setMonth(ahora.getMonth() - 1);
+    
+    // Contar escaneos por períodos
+    const escaneosDiarios = await storage.getScans({ 
+      flyerId, 
+      localId, 
+      fromDate: haceUnDia.toISOString() 
+    });
+    
+    const escaneosSemana = await storage.getScans({ 
+      flyerId, 
+      localId, 
+      fromDate: haceUnaSemana.toISOString() 
+    });
+    
+    const escaneosMes = await storage.getScans({ 
+      flyerId, 
+      localId, 
+      fromDate: haceUnMes.toISOString() 
+    });
+    
+    // Obtener información del flyer y local
+    const flyer = await storage.getFlyerById(flyerId);
+    const local = localId ? await storage.getLocalById(localId) : null;
+    
+    // Verificar umbrales y crear notificaciones
+    if (escaneosDiarios.length === UMBRAL_DIARIO) {
+      await storage.createNotificacion({
+        tipo: 'umbral_escaneos',
+        titulo: `¡${UMBRAL_DIARIO} escaneos en 24h!`,
+        mensaje: `El flyer "${flyer.nombre}" ${local ? `en ${local.nombre}` : ''} ha alcanzado ${UMBRAL_DIARIO} escaneos en las últimas 24 horas.`,
+        detalles: { flyerId, localId, umbral: UMBRAL_DIARIO, periodo: 'diario' }
+      });
+    }
+    
+    if (escaneosSemana.length === UMBRAL_SEMANAL) {
+      await storage.createNotificacion({
+        tipo: 'umbral_escaneos',
+        titulo: `¡${UMBRAL_SEMANAL} escaneos en una semana!`,
+        mensaje: `El flyer "${flyer.nombre}" ${local ? `en ${local.nombre}` : ''} ha alcanzado ${UMBRAL_SEMANAL} escaneos en la última semana.`,
+        detalles: { flyerId, localId, umbral: UMBRAL_SEMANAL, periodo: 'semanal' }
+      });
+    }
+    
+    if (escaneosMes.length === UMBRAL_MENSUAL) {
+      await storage.createNotificacion({
+        tipo: 'umbral_escaneos',
+        titulo: `¡${UMBRAL_MENSUAL} escaneos en un mes!`,
+        mensaje: `El flyer "${flyer.nombre}" ${local ? `en ${local.nombre}` : ''} ha alcanzado ${UMBRAL_MENSUAL} escaneos en el último mes.`,
+        detalles: { flyerId, localId, umbral: UMBRAL_MENSUAL, periodo: 'mensual' }
+      });
+    }
+  }
+
+  // --- REPORTES (protegido) ---
+  app.get("/api/admin/reportes", requireAdminAuth, async (req, res) => {
+    try {
+      // Filtros: flyerId, localId, desde, hasta
+      const { flyerId, localId, desde, hasta } = req.query;
+      
+      // Si hay un flyerId específico, verificamos si es una campaña
+      let esCampana = false;
+      if (flyerId) {
+        const flyer = await storage.getFlyerById(Number(flyerId));
+        esCampana = !!flyer?.codigoCampana;
+      }
+      
+      if (esCampana) {
+        // Para campañas, agrupamos por local
+        const escaneos = await storage.getScans({
+          flyerId: Number(flyerId),
+          localId: localId ? Number(localId) : undefined,
+          fromDate: desde as string,
+          toDate: hasta as string
+        });
+        
+        // Agrupar por local
+        const localesMap = new Map();
+        for (const scan of escaneos) {
+          const localId = scan.localId;
+          if (!localId) continue;
+          
+          if (!localesMap.has(localId)) {
+            const local = await storage.getLocalById(localId);
+            localesMap.set(localId, {
+              local,
+              totalEscaneos: 0,
+              escaneos: []
+            });
+          }
+          
+          const localData = localesMap.get(localId);
+          localData.totalEscaneos++;
+          localData.escaneos.push(scan);
+        }
+        
+        const reportes = Array.from(localesMap.values());
+        res.json({ success: true, reportes, esCampana: true });
+      } else {
+        // Para códigos normales, seguimos el flujo original
+        const flyerLocales = await storage.getFlyerLocales({
+          flyerId: flyerId ? Number(flyerId) : undefined,
+          localId: localId ? Number(localId) : undefined,
+        });
+        
+        const reportes = await Promise.all(flyerLocales.map(async (fl) => {
+          const escaneos = await storage.getScans({
+            flyerLocalId: fl.id,
+            fromDate: desde as string,
+            toDate: hasta as string
+          });
+          return {
+            flyerLocal: fl,
+            totalEscaneos: escaneos.length,
+            escaneos,
+          };
+        }));
+        
+        res.json({ success: true, reportes, esCampana: false });
+      }
+    } catch (error) {
+      console.error("Error en reportes:", error);
+      res.status(500).json({ success: false, message: "Error al generar reportes" });
+    }
+  });
+
+  // Endpoint para exportar datos de escaneos
+  app.get("/api/admin/export-scans", requireAdminAuth, async (req, res) => {
+    try {
+      const { flyerId, localId, desde, hasta } = req.query;
+      
+      // Obtener escaneos con filtros
+      const scans = await storage.getScans({
+        flyerId: flyerId ? Number(flyerId) : undefined,
+        localId: localId ? Number(localId) : undefined,
+        fromDate: desde as string,
+        toDate: hasta as string
+      });
+      
+      // Enriquecer datos para el CSV
+      const enrichedScans = await Promise.all(scans.map(async (scan) => {
+        let flyerNombre = "";
+        let localNombre = "";
+        
+        if (scan.flyerId) {
+          const flyer = await storage.getFlyerById(scan.flyerId);
+          flyerNombre = flyer?.nombre || "";
+        } else if (scan.flyerLocalId) {
+          const flyerLocal = (await storage.getFlyerLocales()).find(fl => fl.id === scan.flyerLocalId);
+          if (flyerLocal) {
+            const flyer = await storage.getFlyerById(flyerLocal.flyerId);
+            flyerNombre = flyer?.nombre || "";
+          }
+        }
+        
+        if (scan.localId) {
+          const local = await storage.getLocalById(scan.localId);
+          localNombre = local?.nombre || "";
+        } else if (scan.flyerLocalId) {
+          const flyerLocal = (await storage.getFlyerLocales()).find(fl => fl.id === scan.flyerLocalId);
+          if (flyerLocal) {
+            const local = await storage.getLocalById(flyerLocal.localId);
+            localNombre = local?.nombre || "";
+          }
+        }
+        
+        return {
+          id: scan.id,
+          fecha: new Date(scan.fecha).toLocaleString(),
+          flyer: flyerNombre,
+          local: localNombre,
+          codigoCliente: scan.clienteId || "",
+          ip: scan.ip || "",
+          userAgent: scan.userAgent || "",
+          latitud: scan.latitud || "",
+          longitud: scan.longitud || "",
+          precision: scan.precision || "",
+          metodoIdentificacion: scan.metodoIdentificacion || ""
+        };
+      }));
+      
+      const parser = new Json2CsvParser();
+      const csv = parser.parse(enrichedScans);
+      res.header("Content-Type", "text/csv");
+      res.attachment("escaneos.csv");
+      res.send(csv);
+    } catch (error) {
+      console.error("Error exportando escaneos:", error);
+      res.status(500).json({ success: false, message: "Error al exportar escaneos" });
+    }
+  });
+
+  // Endpoint para obtener notificaciones
+  app.get("/api/admin/notificaciones", requireAdminAuth, async (req, res) => {
+    try {
+      const { leidas } = req.query;
+      const notificaciones = await storage.getNotificaciones(
+        leidas === "true" ? true : leidas === "false" ? false : undefined
+      );
+      res.json({ success: true, notificaciones });
+    } catch (error) {
+      console.error("Error obteniendo notificaciones:", error);
+      res.status(500).json({ success: false, message: "Error al obtener notificaciones" });
+    }
+  });
+
+  // Endpoint para marcar notificación como leída
+  app.post("/api/admin/notificaciones/:id/leer", requireAdminAuth, async (req, res) => {
+    try {
+      const id = Number(req.params.id);
+      const notificacion = await storage.marcarNotificacionLeida(id);
+      res.json({ success: true, notificacion });
+    } catch (error) {
+      console.error("Error marcando notificación como leída:", error);
+      res.status(500).json({ success: false, message: "Error al marcar notificación como leída" });
+    }
   });
 
   // Servir sitemap.xml y robots.txt

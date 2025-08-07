@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAnalytics } from "./hooks/useAnalytics";
 import { useEffect, useState, ReactNode } from "react";
+import AdminAnalytics from './pages/admin-analytics';
 
 // Forzar redeploy Railway
 
@@ -59,3 +60,6 @@ function App({ children }: AppProps) {
 }
 
 export default App;
+
+// Add the new route
+<Route path="/admin/analytics" element={<AdminAnalytics />} />

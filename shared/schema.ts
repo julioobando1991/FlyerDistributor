@@ -1,4 +1,4 @@
-import { pgTable, text, serial, timestamp, boolean, jsonb, integer } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, timestamp, boolean, jsonb, integer, real } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -44,6 +44,7 @@ export const flyers = pgTable("flyers", {
   nombre: text("nombre").notNull(),
   descripcion: text("descripcion"),
   promocion: text("promocion"),
+  codigoCampana: text("codigo_campana"), // Nuevo: código para campaña general
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -52,6 +53,16 @@ export const locales = pgTable("locales", {
   nombre: text("nombre").notNull(),
   direccion: text("direccion"),
   contacto: text("contacto"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Nueva tabla para datos de geolocalización de locales
+export const localesGeo = pgTable("locales_geo", {
+  id: serial("id").primaryKey(),
+  localId: integer("local_id").notNull().references(() => locales.id),
+  latitud: real("latitud").notNull(),
+  longitud: real("longitud").notNull(),
+  radio: integer("radio").notNull().default(100), // Radio en metros
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -66,11 +77,19 @@ export const flyerLocales = pgTable("flyer_locales", {
 
 export const escaneos = pgTable("escaneos", {
   id: serial("id").primaryKey(),
-  flyerLocalId: integer("flyer_local_id").notNull().references(() => flyerLocales.id),
+  flyerLocalId: integer("flyer_local_id").references(() => flyerLocales.id),
+  flyerId: integer("flyer_id").references(() => flyers.id), // Nuevo: referencia directa al flyer
+  localId: integer("local_id").references(() => locales.id), // Nuevo: referencia directa al local
   fecha: timestamp("fecha").defaultNow(),
   clienteId: text("cliente_id"), // opcional, si se quiere identificar cliente
   userAgent: text("user_agent"),
   ip: text("ip"),
+  // Nuevos campos para geolocalización
+  latitud: real("latitud"),
+  longitud: real("longitud"),
+  precision: integer("precision"), // Precisión en metros
+  localConfirmado: boolean("local_confirmado").default(false), // Si el local fue confirmado manualmente
+  metodoIdentificacion: text("metodo_identificacion"), // 'qr', 'geo', 'manual'
 });
 
 export const insertUserSchema = createInsertSchema(users).pick({
